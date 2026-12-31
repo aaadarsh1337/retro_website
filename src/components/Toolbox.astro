@@ -1,0 +1,61 @@
+---
+// What I work with; one panel, one row per skill group: the group on the left,
+// its items flowing on the right. Skills that have writeups link to them.
+import { site } from "../config";
+import { getWriteups } from "../lib/writeups";
+const writeups = await getWriteups();
+const TAG_FOR: Record<string, string> = { "Reverse Engineering": "rev", "Binary Exploitation": "pwn", "Web Exploitation": "web", OSINT: "osint" };
+const count = (tag: string) => writeups.filter((w) => w.tags.includes(tag)).length;
+---
+<section class="tb" id="skills" aria-labelledby="tb-h">
+  <h2 id="tb-h" class="tb__h">What I work with</h2>
+  <dl class="tb__panel">
+    {site.skills.map((group) => {
+      const learning = group.category === "Currently Learning";
+      return (
+        <div class:list={["tb__row", { "tb__row--learning": learning }]}>
+          <dt>{group.category}</dt>
+          <dd>
+            {group.items.map((item) => {
+              const tag = TAG_FOR[item];
+              const n = tag ? count(tag) : 0;
+              if (n) return <a class="pill pill--link" href={`/writeups/?tag=${tag}`}>{item}<span class="pill__n">{n} writeups</span><span class="cue" aria-hidden="true">→</span></a>;
+              if (item.includes(": ")) {
+                const [k, v] = item.split(": ");
+                return (
+                  <span class="tb__set">
+                    <span class="tb__k">{k}</span>
+                    {v.split(", ").map((tool) => <span class="pill">{tool}</span>)}
+                  </span>
+                );
+              }
+              return <span class="pill">{item}</span>;
+            })}
+          </dd>
+        </div>
+      );
+    })}
+  </dl>
+</section>
+<style>
+  .tb__h { font: 700 var(--t-h2)/1.1 var(--hud); color: var(--bone); }
+  .tb__panel { margin: var(--s5) 0 0; display: grid; gap: var(--s2); }
+  .tb__row { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--s5); align-items: start; padding: var(--s4) var(--s5); background: var(--bg-1); border: 1px solid var(--rule-2); }
+  .tb__row:first-child { border-radius: 0; }
+  .tb__row:last-child { border-radius: 0; }
+  .tb__row dt { padding-top: .35rem; font-family: var(--hud); font-size: 0.75rem; color: var(--fg-2); }
+  .tb__row dd { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+  .tb__set { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-right: var(--s4); }
+  .tb__k { font-family: var(--hud); font-size: 0.75rem; color: var(--muted); margin-right: 4px; }
+  .pill { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .35em .55em; max-width: 100%; min-width: 0; padding: .42rem .75rem; border: 1px solid var(--rule-2); border-radius: 0; background: var(--bg); font-family: var(--hud); font-size: 0.75rem; line-height: 1.25; color: var(--fg); }
+  .pill--link { background: color-mix(in srgb, var(--blue) 12%, var(--bg)); border-color: color-mix(in srgb, var(--blue) 45%, var(--rule-2)); color: var(--bone); transition: background-color .15s, border-color .15s; }
+  .pill--link:hover { background: color-mix(in srgb, var(--blue) 22%, var(--bg)); border-color: var(--blue); }
+  .pill__n { font-size: 0.68rem; color: var(--blue); }
+  @media (max-width: 760px) {
+    .tb__row { grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s4); }
+    .pill { white-space: normal; overflow-wrap: anywhere; }
+    .tb__row dt { padding: 0; }
+    .tb__set { margin-right: 0; }
+    .tb__set .tb__k { flex-basis: 100%; }
+  }
+</style>

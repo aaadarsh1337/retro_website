@@ -1,0 +1,380 @@
+---
+// Plain bar: wordmark (with tonight's moon) and a few links on the left, the one action on the right.
+import Moon from "./Moon.astro";
+import { site } from "../config";
+import { moonPhase, nextPhase, fullMoonName, litText, tonightAt } from "../lib/moon";
+import { day } from "../lib/format";
+import { getWriteups } from "../lib/writeups";
+import { getPosts } from "../lib/blog";
+const tonight = moonPhase(tonightAt());
+const [writeups, posts] = await Promise.all([getWriteups(), getPosts()]);
+
+interface Props { section: string }
+const { section } = Astro.props;
+const nav = [
+  { id: "writeups", href: "/writeups/", label: "Writeups", n: writeups.length },
+  { id: "blog", href: "/blog/", label: "Blog", n: posts.length },
+  { id: "intel", href: "/intel/", label: "Threat Harbour" },
+  { id: "achievements", href: "/achievements/", label: "Achievements" },
+  { id: "about", href: "/about/", label: "About" },
+];
+const sheetNav = [{ id: "home", href: "/", label: "Home" }, ...nav];
+---
+<header class="bar" data-bar>
+  <div class="mark">
+    <button class="mark__moonbtn" type="button" popovertarget="tonight" aria-label="Tonight's moon">
+      <Moon live halo size={34} class="mark__moon" label="" />
+      <span class="eclipse" aria-hidden="true"><i></i></span>
+    </button>
+    <a class="mark__name" href="/">{site.profile.name}</a>
+    <span class="mark__phase" data-moon-name>{tonight.name}</span>
+    <div id="tonight" popover class="tonight">
+      <div class="tonight__moon"><Moon live size={84} label="" /></div>
+      <p class="tonight__k">Tonight</p>
+      <p class="tonight__name" data-moon-name>{tonight.name}</p>
+      <dl class="tonight__facts">
+        <div><dt>Lit</dt><dd data-moon-lit>{litText(tonight.illumination)}</dd></div>
+        <div><dt>Age</dt><dd data-moon-age>{tonight.age.toFixed(1)} days</dd></div>
+        <div><dt>Next full moon</dt><dd><span data-moon-full>{day(nextPhase(0.5))}</span><span class="tonight__fname" data-moon-fullname>{fullMoonName(nextPhase(0.5))}</span></dd></div>
+        <div><dt>Next new moon</dt><dd data-moon-new>{day(nextPhase(0))}</dd></div>
+      </dl>
+      <p class="tonight__note">Worked out in your browser for your date. It changes every night.</p>
+    </div>
+  </div>
+  <nav class="links" aria-label="Primary">
+    {nav.map((n) => <a href={n.href} aria-current={section === n.id ? "page" : undefined}>{n.label}</a>)}
+  </nav>
+  <div class="end">
+    <button class="tool" type="button" data-palette-open aria-label="Search the site"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+    <button class="tool" type="button" data-theme-toggle aria-label="Switch between night and dawn"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2Z" fill="currentColor"/></svg></button>
+    <a class="btn btn--primary bar__cta" href={site.profile.resume}>Résumé</a>
+    <button class="menu-btn" type="button" data-sheet-open aria-haspopup="dialog">Menu</button>
+  </div>
+</header>
+
+<dialog class="sheet" aria-label="Menu" data-sheet>
+  <div class="sheet__top">
+    <span class="sheet__mark"><Moon live size={28} label="" />{site.profile.name}</span>
+    <button class="sheet__close" type="button" data-sheet-close aria-label="Close menu">Close</button>
+  </div>
+  <nav class="sheet__nav" aria-label="Primary">
+    {sheetNav.map((n) => (
+      <a href={n.href} aria-current={section === n.id ? "page" : undefined}>
+        <span>{n.label}</span>{"n" in n && n.n !== undefined && <sup>{n.n}</sup>}
+      </a>
+    ))}
+    <a href={site.profile.resume}><span>Résumé</span><sup>pdf</sup></a>
+  </nav>
+  <div class="sheet__tonight">
+    <Moon live size={56} label="" />
+    <div>
+      <p class="sheet__k">Tonight</p>
+      <p class="sheet__phase"><span data-moon-name>{tonight.name}</span>, <span data-moon-lit>{litText(tonight.illumination)}</span> lit</p>
+      <p class="sheet__next">Next full moon <span data-moon-full>{day(nextPhase(0.5))}</span>, the <span data-moon-fullname>{fullMoonName(nextPhase(0.5))}</span></p>
+    </div>
+  </div>
+  <div class="sheet__tools">
+    <button class="btn" type="button" data-sheet-search>Search</button>
+    <button class="btn" type="button" data-theme-toggle><span data-theme-name>Switch theme</span></button>
+  </div>
+</dialog>
+
+<style>
+  .bar {
+    position: relative; z-index: 5;
+    width: min(94vw, 1460px); margin: var(--s4) auto 0;
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s6);
+    padding: var(--s3) var(--s5);
+    background: var(--bg-1);
+    border: 1px solid var(--rule-2);
+    font-family: var(--hud); font-size: 0.75rem;
+  }
+  .mark { position: relative; display: inline-flex; align-items: center; gap: .75rem; }
+  /* the moon only grows a touch on hover and presses in on click: no tilt, no glow */
+  .mark__moonbtn { display: grid; place-items: center; padding: 4px; margin: -4px; border: 0; background: none; border-radius: 50%; cursor: pointer; transition: transform .25s var(--ease); }
+  .mark__moonbtn:hover { transform: scale(1.06); }
+  .mark__moonbtn:active { transform: scale(.94); transition-duration: .08s; }
+  @media (prefers-reduced-motion: reduce) { .mark__moonbtn:hover, .mark__moonbtn:active { transform: none; } }
+  /* the moon and its eclipse shadow travel as one layer through page and theme fades */
+  .mark__moonbtn { view-transition-name: moon; }
+  /* the moon never gives up space to the name: without this, the global
+     svg { max-width: 100% } let a tight phone bar squeeze it to nothing */
+  .mark__moonbtn { flex: none; }
+  .mark__moonbtn :global(.mark__moon) { width: 34px; height: 34px; max-width: none; }
+  .mark__name { min-width: 0; }
+
+  /* full moon nights: the halo brightens and breathes; new moon nights: only the rim shows */
+  :global(html[data-lunar="full"]) .mark__moonbtn :global(.mark__moon) { animation: full-glow 6s ease-in-out infinite; }
+  :global(html[data-lunar="full"]) .mark__moonbtn :global(.mark__moon .moon__halo) { stroke-opacity: .4; stroke-width: .7; }
+  @keyframes full-glow {
+    0%, 100% { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--moon) 65%, transparent)) drop-shadow(0 0 22px color-mix(in srgb, var(--moon) 22%, transparent)); }
+    50% { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--moon) 85%, transparent)) drop-shadow(0 0 36px color-mix(in srgb, var(--moon) 38%, transparent)); }
+  }
+  :global(html[data-lunar="new"]) .mark__moonbtn :global(.mark__moon) { filter: none; }
+  :global(html[data-lunar="new"]) .mark__moonbtn :global(.mark__moon .moon__dark) { stroke: color-mix(in srgb, var(--moon) 55%, transparent); stroke-width: .8; }
+  :global(html[data-lunar="new"]) .mark__moonbtn :global(.mark__moon .moon__halo) { stroke-opacity: .28; }
+
+  /* switching theme: a shadow crosses the moon, blood-red at its deepest */
+  .mark__moonbtn { position: relative; }
+  /* Built only from long-supported CSS (margins, transform, clip-path, plain colours):
+     wherever the shadow can't be moved aside it would sit on the moon and hide it,
+     so it is also fully transparent unless an eclipse is actually happening. */
+  .eclipse { position: absolute; left: 50%; top: 50%; width: 28.4px; height: 28.4px; margin: -14.2px 0 0 -14.2px; border-radius: 50%; overflow: hidden; -webkit-clip-path: circle(50%); clip-path: circle(50%); pointer-events: none; }
+  .eclipse i {
+    position: absolute; top: -1px; right: -1px; bottom: -1px; left: -1px; border-radius: 50%;
+    opacity: 0; -webkit-transform: translateX(-110%); transform: translateX(-110%);
+    background: radial-gradient(circle at 46% 42%, #722b24, #160b0b 72%);
+    transition: transform .9s cubic-bezier(.45, 0, .55, 1), opacity .3s;   /* the same pace as the theme-switch eclipse */
+  }
+  .is-eclipsing .eclipse i { animation: eclipse .9s cubic-bezier(.45, 0, .55, 1) both; }
+  /* blood moon (the Konami code): the shadow slides over and stays */
+  :global(html.blood) .eclipse i { opacity: .95; -webkit-transform: none; transform: none; }
+  @keyframes eclipse {
+    0% { transform: translateX(-110%); opacity: .9; }
+    42%, 58% { transform: none; opacity: .94; }
+    100% { transform: translateX(110%); opacity: .9; }
+  }
+  .mark__name { font: 700 0.85rem/1 var(--hud); letter-spacing: 0.02em; color: var(--bone); }
+  .mark__phase { color: var(--fg-2); padding-left: .75rem; box-shadow: inset 2px 0 0 var(--rule-2); text-transform: lowercase; font-size: 0.72rem; }
+  .tonight { position: fixed; inset: auto; top: 5.25rem; left: max(3vw, calc(50vw - 730px)); margin: 0; width: min(20rem, calc(100vw - 2 * var(--margin))); padding: var(--s5); border: 1px solid var(--rule-2); background: var(--bg-2); color: var(--fg); box-shadow: 4px 4px 0 rgb(0 0 0 / .55); /* taste-skill-ignore: a real popover floats */ }
+  .tonight:popover-open { animation: tn-in .3s var(--ease); }
+  @keyframes tn-in { from { opacity: 0; translate: 0 -6px; } }
+  .tonight__moon { display: grid; place-items: center; padding: var(--s4) 0 var(--s5); }
+  .tonight__k { font-size: var(--t-small); color: var(--fg-2); }
+  .tonight__name { margin-top: 2px; font: 500 1.625rem/1.1 var(--display); color: var(--bone); text-transform: capitalize; }
+  .tonight__facts { margin: var(--s4) 0 0; display: grid; gap: var(--s2); }
+  .tonight__facts div { display: flex; justify-content: space-between; gap: var(--s4); font-size: var(--t-small); }
+  .tonight__facts dt { color: var(--fg-2); }
+  .tonight__facts dd { margin: 0; color: var(--bone); font-variant-numeric: tabular-nums; text-align: right; }
+  .tonight__fname { display: block; margin-top: 2px; font: 500 var(--t-small)/1.3 var(--display); color: var(--blue); }
+  .tonight__note { margin-top: var(--s4); font-size: var(--t-small); line-height: 1.45; color: var(--muted); }
+  .links { display: flex; justify-content: center; gap: var(--s5); }
+  .links a, .menu nav a { color: var(--fg-2); transition: color .15s; position: relative; }
+  .links a:hover, .links a[aria-current="page"] { color: var(--bone); }
+  .links a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 0; background: var(--lily); }
+  .end { display: flex; align-items: center; gap: var(--s2); }
+  .tool { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border: 1px solid transparent; background: none; color: var(--fg-2); cursor: pointer; transition: color .15s, border-color .15s; }
+  .tool:hover { color: var(--bone); border-color: var(--rule-2); }
+  .tool:active { translate: 1px 1px; }
+  .bar__cta { margin-left: var(--s2); height: 2.35rem; }
+  .menu-btn { display: none; height: 2.35rem; padding: 0 .85rem; margin-left: var(--s1); border: 1px solid var(--rule-2); border-radius: 0; background: var(--bg-2); color: var(--bone); font: 400 0.75rem/1 var(--hud); cursor: pointer; }
+  .menu-btn:active { transform: scale(.95); }
+
+  .bar :is(a, span, button) { white-space: nowrap; }
+  /* small laptops and tablets in landscape: five links fit once the phase label steps out
+     (tonight's phase is still one click away, in the moon's popover) */
+  /* cramped bars (narrow phones, or enlarged system text, since this is measured in em): the search
+     icon steps out so the whole name fits; Search is still in the menu, and / opens it */
+  @media (max-width: 19em) { .bar .end [data-palette-open] { display: none; } }
+  @media (max-width: 16.5em) { .bar .end [data-theme-toggle] { display: none; } }   /* both live in the menu too */
+
+  @media (min-width: 861px) and (max-width: 1120px) {
+    .mark__phase { display: none; }
+    .links { gap: var(--s4); }
+  }
+
+  /* phones: a sticky bar that steps aside while you read and returns when you scroll up */
+  @media (max-width: 860px) {
+    .bar {
+      position: sticky; top: 0; z-index: 20;
+      width: 100%; margin-top: 0; border-inline: 0; border-top: 0;
+      grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); padding: var(--s3) var(--margin);
+      padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px));
+      background: var(--bg-1);
+      transition: transform .3s var(--ease), box-shadow .3s, background-color .3s;
+    }
+    .bar.is-scrolled { background: var(--bg); box-shadow: 0 1px 0 var(--rule), 0 10px 30px -18px rgb(0 0 0 / .6); }
+    .bar.is-hidden { transform: translateY(-110%); }
+    .links, .bar__cta, .mark__phase { display: none; }
+    .menu-btn { display: inline-block; flex: none; }
+    .mark { min-width: 0; max-width: 100%; }
+    /* a tight bar (small phone, large text) stacks the name, Adarsh over Pillai, rather than cutting it */
+    .bar .mark__name { white-space: normal; line-height: 1.1; }
+    .end { flex: none; }
+  }
+
+  /* the menu sheet */
+  .sheet {
+    width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
+    border: 0; background: var(--bg); color: var(--fg);
+    padding: calc(var(--s3) + env(safe-area-inset-top, 0px)) var(--margin) calc(var(--s6) + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
+  .sheet[open] { display: flex; flex-direction: column; animation: sheet-in .28s var(--ease); }
+  .sheet::backdrop { background: var(--bg); }
+  @keyframes sheet-in { from { opacity: 0; translate: 0 -10px; } }
+  .sheet__top { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; }
+  .sheet__mark { display: inline-flex; align-items: center; gap: .7rem; font: 700 0.9rem/1 var(--hud); color: var(--bone); }
+  .sheet__close { height: 2.35rem; padding: 0 .85rem; border: 1px solid var(--rule-2); border-radius: 0; background: var(--bg-2); color: var(--bone); font: 400 0.75rem/1 var(--hud); cursor: pointer; }
+  .sheet__close:active { translate: 1px 1px; }
+  .sheet__nav { margin-top: var(--s6); display: grid; gap: 4px; }
+  .sheet__nav a { position: relative; display: flex; align-items: baseline; gap: .45em; padding: .55rem 0 .55rem 1.4rem; font: 700 clamp(1.25rem, 5.5vw, 1.85rem)/1.2 var(--hud); color: var(--fg-2); transition: color .2s, translate .2s var(--ease); }
+  .sheet__nav a:active { translate: 4px 0; color: var(--bone); }
+  .sheet__nav a[aria-current="page"] { color: var(--bone); }
+  .sheet__nav a[aria-current="page"]::before {
+    content: ""; position: absolute; left: 0; top: 50%; width: .55em; height: .55em; translate: 0 -45%;
+    background: var(--lily);
+  }
+  .sheet__nav sup { font: 400 .78rem/1 var(--hud); letter-spacing: 0; color: var(--blue); }
+  .sheet__tonight { margin-top: auto; padding-top: var(--s6); display: flex; align-items: center; gap: var(--s4); border-top: 1px solid var(--rule); }
+  .sheet__k { font-family: var(--hud); font-size: 0.72rem; color: var(--fg-2); }
+  .sheet__phase { margin-top: 2px; font: 700 1.2rem/1.2 var(--hud); color: var(--bone); }
+  .sheet__phase span:first-child { text-transform: capitalize; }
+  .sheet__next { margin-top: 4px; font-size: var(--t-small); color: var(--muted); }
+  .sheet__tools { margin-top: var(--s5); display: flex; gap: var(--s3); }
+  .sheet__tools .btn { flex: 1; justify-content: center; height: 2.75rem; border-radius: 0; }
+  @media (min-width: 861px) { .sheet { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const themeName = () => document.querySelectorAll<HTMLElement>("[data-theme-name]")
+    .forEach((el) => (el.textContent = root.classList.contains("blood") ? "End blood moon" : root.dataset.theme === "dawn" ? "Switch to night" : "Switch to dawn"));
+  const flip = () => {
+    const next = root.dataset.theme === "dawn" ? "night" : "dawn";
+    const apply = () => {
+      if (next === "dawn") root.dataset.theme = "dawn"; else delete root.dataset.theme;
+      try { localStorage.setItem("theme", next); } catch {}
+      themeName();
+    };
+    // night and dawn cross-fade, like the blood moon (instant without motion or view transitions)
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) return apply();
+    root.classList.add("theme-vt");
+    document.startViewTransition(apply).finished.finally(() => root.classList.remove("theme-vt"));
+  };
+  themeName();
+  // the theme changes at the eclipse's deepest point; instantly when motion is off or the moon is out of sight
+  const moonBtn = document.querySelector<HTMLElement>(".mark__moonbtn")!;
+  let eclipsing = false;
+  document.querySelectorAll("[data-theme-toggle]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      if (root.classList.contains("blood")) return setBlood(false);   // the way back to normal
+      if (eclipsing) return;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (still || root.classList.contains("sheet-open") || moonBtn.getBoundingClientRect().bottom < 0) return flip();
+      eclipsing = true;
+      moonBtn.classList.add("is-eclipsing");
+      setTimeout(flip, 420);
+      setTimeout(() => { moonBtn.classList.remove("is-eclipsing"); eclipsing = false; }, 950);
+    }));
+
+  // menu sheet
+  const sheet = document.querySelector<HTMLDialogElement>("[data-sheet]")!;
+  document.querySelector("[data-sheet-open]")?.addEventListener("click", () => { sheet.showModal(); root.classList.add("sheet-open"); });
+  const closeSheet = () => sheet.close();
+  sheet.addEventListener("close", () => root.classList.remove("sheet-open"));
+  sheet.querySelector("[data-sheet-close]")?.addEventListener("click", closeSheet);
+  sheet.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeSheet));
+  sheet.querySelector("[data-sheet-search]")?.addEventListener("click", () => {
+    closeSheet();
+    document.querySelector<HTMLButtonElement>(".bar [data-palette-open]")?.click();
+  });
+
+  // The secret blood-moon theme: ↑ ↑ ↓ ↓ ← → ← → B A, or three quick taps on the footer
+  // seal (Seal.astro). It stays on across pages until the theme button or a reload ends it
+  // (the no-flash script in Base.astro restores it on each page).
+  const code = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"];
+  let at = 0;
+  addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    at = k === code[at] ? at + 1 : k === code[0] ? 1 : 0;
+    if (at < code.length) return;
+    at = 0;
+    bloodMoon();
+  });
+  document.addEventListener("bloodmoon", bloodMoon);
+  function bloodMoon() {
+    if (root.classList.contains("blood")) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) setBlood(true);
+    else { katanaCut(); setTimeout(() => setBlood(true), 280); }   // the colours turn mid-cut
+    const note = document.createElement("p");
+    note.className = "blood-note";
+    note.setAttribute("role", "status");
+    note.textContent = "Blood moon: you found the secret theme";
+    document.body.append(note);
+    setTimeout(() => { note.classList.add("is-out"); setTimeout(() => note.remove(), 1000); }, 4200);
+  }
+  // A single katana cut across the screen: a flash of the blade, then the blood stroke and its
+  // spatter. Built on the fly, removed once it fades. It keeps its own view-transition layer
+  // (global.css), so the theme fade underneath doesn't freeze it.
+  function katanaCut() {
+    const W = innerWidth, H = innerHeight, f = (v: number) => v.toFixed(1);
+    const P = (u: number) => {   // a shallow arc from upper left to lower right
+      const x0 = -0.06 * W, y0 = 0.2 * H, cx = 0.48 * W, cy = 0.36 * H, x1 = 1.06 * W, y1 = 0.8 * H, a = (1 - u) ** 2, b = 2 * (1 - u) * u, c = u * u;
+      return [a * x0 + b * cx + c * x1, a * y0 + b * cy + c * y1];
+    };
+    const n = 80, max = Math.max(9, Math.min(W, H) * 0.022);
+    const line = Array.from({ length: n + 1 }, (_, i) => P(i / n));
+    const width = (u: number) => max * Math.sin(Math.PI * u) ** 0.55;
+    const side = (k: number) => line.map(([x, y], i) => {
+      const [px, py] = line[Math.min(n, i + 1)], [qx, qy] = line[Math.max(0, i - 1)];
+      const dx = px - qx, dy = py - qy, L = Math.hypot(dx, dy) || 1, w = (width(i / n) / 2) * k;
+      return `${f(x - (dy / L) * w)} ${f(y + (dx / L) * w)}`;
+    });
+    const stroke = `M${side(1).join("L")}L${side(-1).reverse().join("L")}Z`;
+    const centre = `M${line.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}`;
+    let drops = "";
+    for (let i = 0; i < 26; i++) {   // spatter thrown off the lower side of the swing
+      const u = 0.1 + Math.random() * 0.85, [x, y] = P(u), off = (8 + Math.random() * 46) * (Math.random() < 0.8 ? 1 : -1);
+      drops += `<circle class="cut-drop" style="--u:${f(u)}" cx="${f(x + off * 0.35)}" cy="${f(y + off)}" r="${f(1.2 + Math.random() * 3.8)}"/>`;
+    }
+    const el = document.createElement("div");
+    el.className = "katana-cut";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><mask id="cut-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path class="cut-pen" d="${centre}" pathLength="1" stroke-width="${f(max * 3)}"/></mask></defs>`
+      + `<path class="cut-blood" d="${stroke}" mask="url(#cut-mask)"/><g class="cut-drops">${drops}</g><path class="cut-flash" d="${centre}" pathLength="1"/></svg>`;
+    document.body.append(el);
+    const pen = el.querySelector<SVGPathElement>(".cut-pen")!, flash = el.querySelector<SVGPathElement>(".cut-flash")!;
+    flash.animate([{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: 0.6 }, { strokeDashoffset: 0, opacity: 0 }], { duration: 520, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" });
+    pen.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 380, delay: 70, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" });
+    el.querySelectorAll<SVGCircleElement>(".cut-drop").forEach((d) => {
+      const u = parseFloat(d.style.getPropertyValue("--u"));
+      d.animate([{ opacity: 0, transform: "scale(.2)" }, { opacity: 0.9, transform: "scale(1)" }], { duration: 220, delay: 90 + u * 340, easing: "ease-out", fill: "forwards" });
+    });
+    el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], { duration: 1700, easing: "ease-in", fill: "forwards" }).finished.then(() => el.remove());
+  }
+
+  function setBlood(on: boolean) {
+    const apply = () => {
+      root.classList.toggle("blood", on);
+      // a blood moon is a night sky; leaving it restores the saved theme
+      if (on) delete root.dataset.theme;
+      else try { if (localStorage.getItem("theme") === "dawn") root.dataset.theme = "dawn"; } catch {}
+      try { if (on) sessionStorage.setItem("blood", "1"); else sessionStorage.removeItem("blood"); } catch {}
+      if (!on) document.querySelectorAll(".blood-note").forEach((n) => n.classList.add("is-out"));
+      themeName();
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) return apply();
+    root.classList.add("theme-vt");   // the same fade as night and dawn
+    document.startViewTransition(apply).finished.finally(() => root.classList.remove("theme-vt"));
+  }
+
+  // phones: hide the bar while scrolling down, bring it back on any scroll up
+  const bar = document.querySelector<HTMLElement>("[data-bar]")!;
+  const small = matchMedia("(max-width: 860px)");
+  let lastY = scrollY, ticking = false;
+  addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const y = scrollY;
+      bar.classList.toggle("is-scrolled", y > 8);
+      if (!small.matches) { bar.classList.remove("is-hidden"); lastY = y; return; }
+      if (y > lastY + 6 && y > 120) {
+        bar.classList.add("is-hidden");
+        document.getElementById("tonight")?.hidePopover?.();
+      } else if (y < lastY - 6) bar.classList.remove("is-hidden");
+      lastY = y;
+    });
+  }, { passive: true });
+  // keyboard users always see where focus is
+  bar.addEventListener("focusin", () => bar.classList.remove("is-hidden"));
+
+  // local time where Adarsh is
+  const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  const tick = () => document.querySelectorAll<HTMLElement>("[data-local-time]").forEach((el) => (el.textContent = fmt.format(new Date())));
+  tick();
+  setInterval(tick, 30_000);
+</script>

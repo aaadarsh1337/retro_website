@@ -1,0 +1,15 @@
+// @ts-check
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+
+export default defineConfig({
+  integrations: [react()],
+  site: "https://retro.aaadarsh1337.xyz",
+  trailingSlash: "ignore",
+  build: { format: "directory", inlineStylesheets: "never" },
+  devToolbar: { enabled: false },
+  // Never inline scripts: the CSP only allows same-origin files + the hashed theme snippet.
+  vite: { build: { assetsInlineLimit: 0 } },
+  // Markdown from the content repos is rendered by src/lib/markdown.ts, not by
+  // Astro's own pipeline, so no markdown config is needed here.
+});

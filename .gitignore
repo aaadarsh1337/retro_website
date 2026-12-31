@@ -1,0 +1,8 @@
+.astro/
+content-src/
+dist/
+node_modules/
+public/blog/
+public/intel/
+public/writeups/
+.taste-skill/

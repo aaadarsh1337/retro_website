@@ -1,0 +1,255 @@
+%-------------------------
+% Resume in Latex
+% Author : Jake (Jake's Resume template, MIT)
+% Profile : Adarsh Pillai (aaadarsh1337): reverse engineering, offensive security, CTF
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{empty}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1\vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{\linewidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small#4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{\linewidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small#2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{\linewidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+% One-line entry: label on the left, link flush right. Used for ranked
+% results, certificate rows, and earlier schools so every line sits on the
+% same baseline at \small body size.
+\newcommand{\resumeEntry}[2]{%
+  \item
+  \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+    \small #1 & \textit{\small #2} \\
+  \end{tabular*}\vspace{-6pt}%
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    {\Huge\bfseries Adarsh Pillai\par}
+    \vspace{2pt}
+    {\small
+      India $|$ \href{mailto:adarshpillai1337@gmail.com}{\underline{adarshpillai1337@gmail.com}} $|$
+      \href{https://aaadarsh1337.github.io/}{\underline{aaadarsh1337.github.io}} $|$
+      \href{https://github.com/aaadarsh1337}{\underline{github.com/aaadarsh1337}}\par
+      \vspace{2pt}
+      \href{https://www.linkedin.com/in/aaadarsh1337}{\underline{linkedin.com/in/aaadarsh1337}} $|$
+      \href{https://tryhackme.com/p/aaadarsh1337}{\underline{tryhackme.com/p/aaadarsh1337}} $|$
+      \href{https://ctftime.org/user/265799}{\underline{ctftime.org/user/265799}} $|$
+      \href{https://x.com/aaadarsh1337}{\underline{x.com/aaadarsh1337}}\par
+    }
+\end{center}
+
+
+%-----------PROFILE-----------
+\section{Profile}
+  \resumeSubHeadingListStart
+    \item\small{Reverse engineer with \textbf{Heap0verflow}, an independent security group, and CTF player for its members-only team \textbf{H3ap}, working on rev challenges; former co-founder of 404squad, the team that became H3ap. Cybersecurity student with a background in offensive security. I publish detailed CTF writeups and malware analysis, and run \textbf{Threat Harbour}, a live SSH honeypot that turns real attacker traffic into public threat intelligence every day.}
+  \resumeSubHeadingListEnd
+
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Placid Vidya Vihar Senior Secondary School}{Changanassery, Kerala}
+      {Class XII, CBSE (Classes XI--XII) -- expected completion Mar. 2027}{2025 -- 2027}
+    \resumeSubheading
+      {Amrita Vidyalayam}{Vazhappally West, Kottayam, Kerala}
+      {Class X, CBSE (Classes IX--X)}{2023 -- 2025}
+    \resumeEntry{\textbf{Earlier:} Bharatiya Vidya Bhavan Senior Secondary School, Thirunavaya, Malappuram}{Class VIII, 2022 -- 2023}
+    \resumeEntry{\phantom{\textbf{Earlier:}} Raja Narayanlal Lahoti English School (RNLES), Latur, Maharashtra}{Classes I -- VII, to 2022}
+  \resumeSubHeadingListEnd\vspace{4pt}
+
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Member (Reverse Engineering), \href{https://aaadarsh1337.github.io/heap0verflow/}{Heap0verflow}}{Nov. 2026 -- Present}
+      {Independent security group, not a company: CTFs, joint research and bug bounty}{Remote}
+      \resumeItemListStart
+        \resumeItem{Contribute mainly reverse engineering, in CTF challenges and in the group's research.}
+        \resumeItem{CTF player for \textbf{H3ap}, Heap0verflow's members-only CTF team (formerly 404squad), working on reverse engineering challenges.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Former Co-Founder \& Core Member, 404squad (CTF Team)}{Aug. 2026 -- Oct. 2026}
+      {CTF team, now H3ap}{Remote, India}
+      \resumeItemListStart
+        \resumeItem{Co-founded 404squad (one of three founders); ran the team's near-weekly competition cycle: scheduling, challenge triage across web/pwn/rev/crypto/forensics, and post-event writeup reviews.}
+        \resumeItem{Primary solver on reverse engineering; cross-trained teammates and kept a shared methodology so results repeated.}
+        \resumeItem{Wrote up competitions publicly so teammates and readers could reproduce each solve step by step.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Independent Security Researcher \& Technical Writer}{2021 -- Present}
+      {Self-directed research, CTFs and lab work}{Remote}
+      \resumeItemListStart
+        \resumeItem{Publish \textbf{16 detailed CTF writeups} (ReRange, pwnable.kr, TryHackMe, picoCTF) covering reverse engineering, binary exploitation and crypto (including custom-VM reversing and ReRange's only Hard challenge): every step, command and output, with concept explanations.}
+        \resumeItem{Published static malware analyses of \textbf{bendi.py} (a plaintext Python SSH worm from Threat Harbour recruiting VPS hosts into a Komari botnet) and \textbf{ClaudeCodeMax20} (\textbf{SamopisV2} multi-stage JS/N-API loader and C++ infostealer using Dead-Drop and EtherHiding C2).}
+        \resumeItem{Maintain public lab-note repositories for TryHackMe rooms, picoCTF and TCM's Practical Ethical Hacking: enumeration, exploitation path, and what would have stopped it.}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+
+%-----------PROJECTS-----------
+\section{Projects}
+  \resumeSubHeadingListStart
+    \resumeProjectHeading
+      {\textbf{Threat Harbour} $|$ \emph{Cowrie, Python, Oracle Cloud, Grafana/Loki, GitHub Actions}}{Aug. 2026 -- Present}
+      \resumeItemListStart
+        \resumeItem{Deployed and hardened a \textbf{Cowrie 3.0.13 SSH honeypot} on an OCI Free Tier VM (ap-hyderabad-1): single exposed port, NSG rules, restricted read-only operator account, and localhost-bound Grafana/Loki/Promtail.}
+        \resumeItem{Built a \textbf{daily 00:00 UTC pipeline} that parses raw Cowrie logs on-box (stdlib Python) and commits aggregates only, gated by a fail-loud \textbf{pytest} CI suite with out-of-band OCI API recovery for wedged sshd.}
+        \resumeItem{\textbf{5,788,877 events / 13,485 unique IPs / 704,473 sessions} analyzed from Aug.~27 to Dec.~22, 2026 (median session 2.3s; 43.5\% of commands are discovery/fingerprinting, with authorized\_keys persistence attempts).}
+        \resumeItem{Published a public \textbf{intel dashboard}, rebuilt daily from the same metrics: defanged attacker commands, SHA-256 VirusTotal/MalwareBazaar lookups, and \textbf{IoC feeds} (TXT, CSV, JSON).}
+      \resumeItemListEnd
+    \resumeProjectHeading
+      {\textbf{Security Automation Toolkit} $|$ \emph{Python, Bash}}{Jul. 2026 -- Present}
+      \resumeItemListStart
+        \resumeItem{Wrote a set of small CLI utilities for repetitive assessment work: port scanner, subdomain hunter, hash cracker, DNS scanner, host-to-IP resolver, IP tracker and WordPress content discovery.}
+        \resumeItem{Shell tooling for \textbf{recon and web application enumeration} (service and version sweeps, content brute-forcing), documented with usage examples for CTF and lab use.}
+      \resumeItemListEnd
+    \resumeProjectHeading
+      {\textbf{Security Portfolio \& Publishing Platform} $|$ \emph{Astro, TypeScript, CSS, GitHub Actions}}{Aug. 2026 -- Present}
+      \resumeItemListStart
+        \resumeItem{Built a static security portfolio in \textbf{Astro} with a keyboard command palette, full-text search (Pagefind), filterable writeup index, live moon-phase widget and strict CSP (hashed inline script only); no backend.}
+        \resumeItem{Wrote the content pipeline in TypeScript: a sanitising Markdown renderer with syntax highlighting, automatic category tagging, source-grounded difficulty badges, per-challenge file listings and generated share cards.}
+        \resumeItem{Made it discoverable by search engines and AI agents: generated sitemap, schema.org structured data, \texttt{llms.txt} and IndexNow pings. GitHub Actions deploys daily, on push and on cross-repo dispatch, with zero manual steps.}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+
+%-----------COMPETITIVE RESULTS-----------
+\section{Competitive Results}
+  \resumeSubHeadingListStart
+    \resumeEntry{\textit{With 404squad (Aug. -- Oct. 2026) and H3ap (Nov. 2026 -- Present); same CTFtime team}}{\href{https://ctftime.org/team/444694}{CTFtime team 444694}}\vspace{2pt}
+    \resumeEntry{\textbf{Lun4R CTF 2026} \emph{qualifiers}, 404squad: \textbf{\#2} overall}{\href{https://github.com/aaadarsh1337/cybersecurity-achievements/tree/main/Lun4R-quals}{proof}\,$\cdot$\,\href{https://github.com/aaadarsh1337/cybersecurity-achievements/blob/main/Lun4R-quals/LUN4R_CTF_2026_Certificate_Adarsh_Pillai.jpg}{certificate}}
+    \resumeEntry{\textbf{cruXipher 2026}, 404squad: \textbf{\#3} overall}{\href{https://github.com/aaadarsh1337/cybersecurity-achievements/blob/main/cruXipher.webp}{scoreboard}}
+    \resumeEntry{\textbf{PwnSec CTF 2026}, 404squad: \textbf{\#6} human division, 237 teams}{\href{https://github.com/aaadarsh1337/cybersecurity-achievements/tree/main/PwnSec}{proof}\,$\cdot$\,\href{https://github.com/aaadarsh1337/cybersecurity-achievements/blob/main/PwnSec/006_404squad.pdf}{certificate}}
+    \resumeEntry{\textbf{niteCTF 2026}, H3ap: \textbf{\#6} human, \#152 overall}{\href{https://github.com/aaadarsh1337/cybersecurity-achievements/tree/main/niteCTF}{proof}\,$\cdot$\,\href{https://github.com/aaadarsh1337/cybersecurity-achievements/blob/main/niteCTF/niteCTF-certificate-H3ap.png}{certificate}}
+    \resumeEntry{\textbf{Lun4R CTF 2026} \emph{finals}, 404squad: \textbf{\#9} overall}{\href{https://github.com/aaadarsh1337/cybersecurity-achievements/tree/main/Lun4R-finals}{proof}\,$\cdot$\,\href{https://github.com/aaadarsh1337/cybersecurity-achievements/blob/main/Lun4R-finals/Adarsh\%20Pillai\%20(404squad).pdf}{certificate}}
+    \resumeEntry{\textbf{z0d1ak CTF 2026}, 404squad: \textbf{\#13} human, \#75 overall}{\href{https://github.com/aaadarsh1337/cybersecurity-achievements/tree/main/z0d1ak-ctf}{proof}\,$\cdot$\,\href{https://github.com/aaadarsh1337/cybersecurity-achievements/blob/main/z0d1ak-ctf/z0d1ak-certificate-adarsh-pillai.pdf}{certificate}}
+    \resumeEntry{\textbf{Sudocrypt v16.0}, 404squad: \textbf{\#17} overall}{\href{https://ctftime.org/event/3443}{CTFtime results}}
+    \resumeEntry{\textbf{TFC CTF 2026}, 404squad: \textbf{\#23} human, \#172 overall}{\href{https://github.com/aaadarsh1337/cybersecurity-achievements/tree/main/TFCCTF}{proof}\,$\cdot$\,\href{https://github.com/aaadarsh1337/cybersecurity-achievements/blob/main/TFCCTF/tfc-ctf-26-diploma-adarsh-pillai.png}{certificate}}
+    \resumeEntry{\textbf{L3m0n CTF 2026} \emph{qualifiers}, H3ap: \textbf{\#49} overall}{\href{https://github.com/aaadarsh1337/cybersecurity-achievements/tree/main/L3m0n-quals}{proof}\,$\cdot$\,\href{https://github.com/aaadarsh1337/cybersecurity-achievements/blob/main/L3m0n-quals/L3m0n-CTF-2026-L3M0N26-PAR-DHBCC.pdf}{certificate}}
+    \resumeEntry{\textbf{H7CTF 2026}, 404squad: \textbf{\#58} overall}{\href{https://github.com/aaadarsh1337/cybersecurity-achievements/tree/main/H7CTF}{proof}\,$\cdot$\,\href{https://github.com/aaadarsh1337/cybersecurity-achievements/blob/main/H7CTF/certificate_H7CTF26-46VN-V3V2-32HK.png}{certificate}}
+    \resumeEntry{\textbf{BackdoorCTF 2026}, H3ap: \textbf{\#89} overall}{\href{https://github.com/aaadarsh1337/cybersecurity-achievements/tree/main/BackdoorCTF}{proof}\,$\cdot$\,\href{https://github.com/aaadarsh1337/cybersecurity-achievements/blob/main/BackdoorCTF/backdoorctf-2026-ranked.pdf}{certificate}}
+    \resumeEntry{\textbf{TryHackMe}: top 2\% globally, 100+ rooms completed}{\href{https://tryhackme.com/p/aaadarsh1337}{profile}}
+    \resumeEntry{\textbf{ReRange}: \#1 on leaderboard, all challenges solved}{\href{https://aaadarsh1337.github.io/writeups/?platform=ReRange}{writeups}}
+    \resumeEntry{\textbf{pwnable.kr}: fd, collision, bof, passcode, dragon}{\href{https://aaadarsh1337.github.io/writeups/?platform=pwnable.kr}{writeups}}
+    \resumeEntry{\textbf{picoCTF}: heap and rev challenges}{\href{https://aaadarsh1337.github.io/writeups/?platform=picoCTF}{writeups}}
+  \resumeSubHeadingListEnd\vspace{4pt}
+
+
+%-----------TECHNICAL SKILLS-----------
+\section{Technical Skills}
+  \resumeSubHeadingListStart
+    \item\small{
+      \textbf{Security}{: Reverse Engineering, Binary Exploitation (pwn), Web Exploitation, Network Security, OSINT, Threat Intelligence, Honeypot Operations} \\
+      \textbf{Reversing tools}{: Ghidra, Binary Ninja, pwntools, pwndbg} \\
+      \textbf{Web \& network tools}{: Burp Suite, ffuf, Nuclei, Nikto, sqlmap, Nmap, Wireshark} \\
+      \textbf{Forensics tools}{: Autopsy, Binwalk} \\
+      \textbf{Languages}{: Python, Bash, C, SQL, Go} \\
+      \textbf{Platforms}{: Linux, Docker, Git, GitHub Actions, Oracle Cloud (OCI), Grafana, Loki, Astro} \\
+      \textbf{Currently Learning}{: VM Reversing, Embedded Security, Malware Analysis, Firmware Analysis}
+    }
+  \resumeSubHeadingListEnd\vspace{-2pt}
+
+
+%-----------CERTIFICATIONS-----------
+\section{Certificates \& Training}
+  \resumeSubHeadingListStart
+    \resumeEntry{\textbf{Hacker Holidays}: TryHackMe, 2026}{\href{https://tryhackme-certificates.s3-eu-west-1.amazonaws.com/THM-THCFDTXKFZ.pdf}{verify}}
+    \resumeEntry{\textbf{Advent of Cyber 3}: TryHackMe, 2021}{\href{https://tryhackme-certificates.s3-eu-west-1.amazonaws.com/THM-KMESEDNQTS.pdf}{verify}}
+    \resumeEntry{\textbf{Practical Ethical Hacking}: TCM Security, 2021}{\href{https://www.udemy.com/certificate/UC-17b88a43-ad89-4b6a-a73a-ce3f22cdc753/}{verify}}
+  \resumeSubHeadingListEnd
+
+\end{document}

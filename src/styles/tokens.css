@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Lunar: design tokens
+   Night is the default. Dawn is the light theme (toggle, persisted).
+   Accents are low-chroma and carry fixed meanings across the whole site:
+     lily     hard · pwn · "you are here"
+     lantern  medium · crypto · writing
+     tide     rev · threat harbour · live data
+     dusk     links · writeups
+     sage     easy · results · verified
+     bone     moonlight: the moon itself, highlights, primary actions
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ground → raised surfaces */
+  --bg: #0b0e13;
+  --bg-1: #0f1318;
+  --bg-2: #141920;
+  --bg-3: #1a2029;
+  /* hairlines */
+  --rule: #1d232c;
+  --rule-2: #29303a;
+  /* ink */
+  --fg: #e1e5ea;      /* body text            15.6:1 */
+  --fg-2: #b6bec8;    /* secondary            10.0:1 */
+  --muted: #9da8b6;   /* metadata              7.8:1 */
+  --faint: #8c98a6;   /* decoration and small marks; high readability */
+  --bone: #eef0f3;
+  --bone-dim: #cfcabd;
+  /* the moon is always moonlight, whatever the theme */
+  --moon: #ece8de;
+  --moon-shade: #1f2225;   /* 9% moonlight over the ground; a plain colour so every browser draws it */
+  --moon-edge: rgb(236 232 222 / 0.22);
+
+  --lily: #cf7c71;
+  --lantern: #d2b177;
+  --tide: #8bb3ad;
+  --blue: #8fb3e8;     /* the site's accent: moonlit blue (8.9:1) */
+  --dusk: var(--blue);
+  --sage: #a8b893;
+
+  --lily-wash: rgb(207 124 113 / 0.10);
+  --tide-wash: rgb(139 179 173 / 0.08);
+  --dusk-wash: rgb(143 179 232 / 0.12);
+  --bone-wash: rgb(236 232 222 / 0.05);
+  --glow: rgb(236 232 222 / 0.035);
+
+  /* syntax: moonlit, never neon */
+  --sh-keyword: #98abcd;
+  --sh-string: #a8b893;
+  --sh-constant: #d2b177;
+  --sh-function: #ddd8cc;
+  --sh-comment: #7f8a97;
+  --sh-punctuation: #8a95a2;
+  --sh-parameter: #cfcabd;
+  --sh-link: #8bb3ad;
+  --sh-number: #d2b177;
+
+  /* type: Silkscreen for crisp 8-bit HUD headings/nav/badges;
+     Pixelify Sans for super-readable retro body copy, bios & lists;
+     JetBrains Mono reserved for code blocks, hashes & commands. */
+  --pixel: "Silkscreen", ui-monospace, monospace;
+  --hud: "Silkscreen", ui-monospace, monospace;
+  --pixelbody: "Pixelify Sans", ui-monospace, monospace;
+  --maple: "Maple Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --code: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --serif: var(--hud);
+  --sans: var(--pixelbody);
+  --mono: var(--pixelbody);
+
+  --t-micro: 0.75rem;     /* 12 */
+  --t-meta: 0.875rem;     /* 14 */
+  --t-small: 0.9375rem;   /* 15 */
+  --t-ui: 1.0625rem;      /* 17 */
+  --t-body: clamp(1.0625rem, 1.02rem + 0.2vw, 1.125rem);    /* 17 → 18: crisp Pixelify prose */
+  --t-lede: clamp(1.1875rem, 1.1rem + 0.45vw, 1.375rem);    /* 19 → 22 */
+  --t-h3: clamp(1.125rem, 1.05rem + 0.25vw, 1.25rem);       /* 18 → 20 */
+  --t-h2: clamp(1.2rem, 1.05rem + 0.65vw, 1.55rem);         /* 19 → 25 section headings */
+  --t-statement: clamp(1.25rem, 0.9rem + 1.4vw, 1.875rem);
+  --t-title: clamp(1.625rem, 1.25rem + 1.6vw, 2.5rem);
+  --t-name: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
+
+  --lh-tight: 1.2;
+  --lh-ui: 1.5;
+  --lh-prose: 1.72;
+
+  /* space: 4px base */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem;
+  --s6: 2rem; --s7: 3rem; --s8: 4rem; --s9: 6rem; --s10: 8rem;
+
+  --gap: var(--s7);
+  --measure: 46rem;
+  --content: min(94vw, 1460px);
+  --margin: clamp(1rem, 2.5vw, 2.5rem);
+  --radius: 0px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+:root[data-theme="dawn"] {
+  color-scheme: light;
+  --bg: #edeff1;
+  --bg-1: #e6e9ec;
+  --bg-2: #dfe3e7;
+  --bg-3: #d6dbe0;
+  --rule: #d3d8de;
+  --rule-2: #bfc6ce;
+  --fg: #141920;
+  --fg-2: #39424d;
+  --muted: #535d69;
+  --faint: #626c78;
+  --bone: #2a2f36;
+  --bone-dim: #3d434b;
+  --moon: #fffdf6;
+  /* a pale moon on a pale sky: the lit side stays moonlight, the shadow side and the rim draw the shape */
+  --moon-shade: #97a2b0;
+  --moon-edge: rgb(20 25 32 / 0.42);
+
+  --lily: #a23f35;
+  --lantern: #6a4e12;
+  --tide: #2f6660;
+  --blue: #28508a;
+  --dusk: var(--blue);
+  --sage: #4f6236;
+
+  --lily-wash: rgb(162 63 53 / 0.08);
+  --tide-wash: rgb(47 102 96 / 0.07);
+  --dusk-wash: rgb(61 88 134 / 0.08);
+  --bone-wash: rgb(20 25 32 / 0.04);
+  --glow: rgb(255 255 255 / 0.5);
+
+  --sh-keyword: #3d5886;
+  --sh-string: #4f6236;
+  --sh-constant: #7a5a17;
+  --sh-function: #141920;
+  --sh-comment: #5c6672;
+  --sh-punctuation: #535d69;
+  --sh-parameter: #2a2f36;
+  --sh-link: #2f6660;
+  --sh-number: #7a5a17;
+}
+
+/* Blood moon: the secret theme (the Konami code, or three taps on the footer seal).
+   A night palette lit by an eclipsed moon: warm red-black ground, copper moonlight
+   as the accent, the moon itself copper. The other accents keep their meanings. */
+:root.blood {
+  color-scheme: dark;
+  --bg: #0f0a0b;
+  --bg-1: #150e0f;
+  --bg-2: #1b1214;
+  --bg-3: #241719;
+  --rule: #261a1c;
+  --rule-2: #362527;
+  --fg: #ecdeda;
+  --fg-2: #c9b3ae;
+  --muted: #a9928c;
+  --faint: #98807a;
+  --bone: #f5e8e4;
+  --bone-dim: #d9c2bb;
+  --moon: #e3a58c;
+  --moon-shade: #241a18;
+  --moon-edge: rgb(227 165 140 / 0.25);
+  --lily: #e2675a;
+  --blue: #e6a088;
+  --dusk: var(--blue);
+  --lily-wash: rgb(226 103 90 / 0.10);
+  --dusk-wash: rgb(230 160 136 / 0.12);
+  --bone-wash: rgb(245 232 228 / 0.05);
+  --glow: rgb(227 165 140 / 0.04);
+  --sh-keyword: #d99a86;
+  --sh-function: #e6d6cf;
+}

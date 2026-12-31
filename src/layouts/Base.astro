@@ -1,0 +1,208 @@
+---
+import "../styles/global.css";
+import "../styles/prose.css";
+import { createHash } from "node:crypto";
+import TopBar from "../components/TopBar.astro";
+import Palette from "../components/Palette.astro";
+import Seal from "../components/Seal.astro";
+import Kanji from "../components/Kanji.astro";
+import Webring from "../components/Webring.astro";
+// the seven virtues of bushidō, along the footer; each names itself on hover, focus or tap
+const virtues = [["義", "rectitude"], ["勇", "courage"], ["仁", "benevolence"], ["礼", "respect"], ["誠", "honesty"], ["名誉", "honour"], ["忠義", "loyalty"]];
+import { site } from "../config";
+import { phaseInstants } from "../lib/moon";
+import { person, website, abs, plainTitle } from "../lib/seo";
+
+interface Props {
+  title?: string;
+  /** false: no description tags at all, so search engines take their snippet from the page */
+  description?: string | false;
+  /** Current section for nav state: "home" | "writeups" | "blog" | "intel" | "about" */
+  section?: string;
+  image?: string;
+  type?: "website" | "article";
+  /** schema.org objects for this page (merged into one @graph with the breadcrumbs) */
+  jsonld?: Record<string, unknown> | Record<string, unknown>[];
+  /** Breadcrumb levels between Home and this page, for search results. */
+  crumbs?: { name: string; url: string }[];
+  noindex?: boolean;
+  published?: Date | null;
+  /** Full-bleed page (home): no centred reading frame. */
+  wide?: boolean;
+}
+const { title: rawTitle, section = "", image = "/assets/og.png", type = "website", jsonld, published, wide = false, crumbs = [], noindex = false } = Astro.props;
+const title = rawTitle && plainTitle(rawTitle);
+const description = Astro.props.description
+  ?? `${site.profile.name} (${site.profile.handle}), a ${site.profile.group.role.toLowerCase()} with ${site.profile.group.name} and a cybersecurity student, playing CTFs for ${site.profile.team}. Writeups, malware analysis and a live SSH honeypot.`;
+const fullTitle = title ? `${title} · ${site.profile.name}` : site.profile.name;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+// One @graph per page: the page's own objects, its breadcrumbs, and on the home and
+// About pages the full Person (elsewhere articles point at it by @id).
+const isHome = Astro.url.pathname === "/";
+const own = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]).map(({ ["@context"]: _c, ...o }) => o) : [];
+const trail = isHome || noindex ? [] : [{ name: "Home", url: site.url + "/" }, ...crumbs.map((c) => ({ name: c.name, url: abs(c.url) })), { name: (title ?? site.profile.name).split(" · ")[0], url: canonical }];
+const graph = [
+  ...(isHome ? [website(), person()] : []),
+  ...(section === "about" && Astro.url.pathname.startsWith("/about") ? [{ "@type": "ProfilePage", url: canonical, name: fullTitleFor(title), mainEntity: person() }] : []),
+  ...own,
+  ...(trail.length ? [{ "@type": "BreadcrumbList", itemListElement: trail.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: t.url })) }] : []),
+];
+function fullTitleFor(t?: string) { return t ? `${t} · ${site.profile.name}` : site.profile.name; }
+
+// No-flash theme: runs before first paint. Its hash goes into the CSP so no
+// other inline script can run. It keeps the secret blood-moon theme across pages
+// (sessionStorage; a reload ends it), marks full/new moon nights and the visitor's
+// night hours, for the stars. A full or new moon day is the visitor's calendar day holding
+// the true instant (lib/moon.ts), precomputed here from 60 days back to 180 days ahead.
+const lunarInstants = phaseInstants(new Date(Date.now() - 60 * 864e5), new Date(Date.now() + 180 * 864e5))
+  .map((x) => `[${Math.round(x.at / 6e4)},'${x.kind}']`).join(",");
+const themeScript = `(function(){var d=document.documentElement;try{var q=new URLSearchParams(location.search).get('theme'),t=q==='dawn'||q==='light'?'dawn':q==='night'||q==='dark'?'night':localStorage.getItem('theme'),b=sessionStorage.getItem('blood');if(b){var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'){sessionStorage.removeItem('blood');b=null}}if(b)d.classList.add('blood');else if(t==='dawn')d.dataset.theme='dawn'}catch(e){}var D=new Date().toDateString(),w=[${lunarInstants}];for(var i=0;i<w.length;i++)if(new Date(w[i][0]*6e4).toDateString()===D)d.dataset.lunar=w[i][1];var h=new Date().getHours();if(h>=19||h<5)d.dataset.night='';d.classList.add('js')})()`;
+const hash = createHash("sha256").update(themeScript).digest("base64");
+const csp = [
+  "default-src 'self'",
+  // wasm-unsafe-eval lets the Pagefind search index compile its WebAssembly; it allows no eval of script
+  `script-src 'self' 'sha256-${hash}' 'wasm-unsafe-eval'`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join("; ");
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content={csp} />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <script is:inline set:html={themeScript}></script>
+  <title>{fullTitle}</title>
+  {description && <meta name="description" content={description} />}
+  <link rel="canonical" href={canonical} />
+  <link rel="preload" href="/fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/silkscreen-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#0b0e13" />
+  <meta name="color-scheme" content="dark light" />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={title ?? site.profile.name} />
+  {description && <meta property="og:description" content={description} />}
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL(image, site.url).href} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={title ? `${title}, by ${site.profile.name}` : `${site.profile.name} (${site.profile.handle})`} />
+  <meta name="twitter:image" content={new URL(image, site.url).href} />
+  <meta property="og:site_name" content={`${site.profile.name} · ${site.profile.handle}`} />
+  {published && <meta property="article:published_time" content={published.toISOString()} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@aaadarsh1337" />
+  {noindex && <meta name="robots" content="noindex" />}
+  {graph.length > 0 && <script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": graph })} />}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <TopBar section={section} />
+  <main id="main" class:list={["main", { "main--wide": wide }]} tabindex="-1">
+    <slot />
+  </main>
+  <footer class="foot">
+    <ul class="virtues" aria-label="The seven virtues of bushidō">
+      {virtues.map(([k, en]) => <li tabindex="0"><Kanji text={k} /><span class="virtue__en">{en}</span></li>)}
+    </ul>
+    <div class="foot__ring">
+      <Webring variant="ribbon" />
+    </div>
+    <div class="foot__bottom">
+      <p class="foot__who">
+        <Seal />
+        <span><span class="foot__name">{site.profile.name}</span> &middot; {site.profile.tagline.join(" / ").toLowerCase()}</span>
+      </p>
+      <nav aria-label="Elsewhere">
+        <a href={`https://github.com/${site.github.user}`} rel="external">GitHub</a>
+        <a href={site.links.find((l) => l.label === "LinkedIn")?.url} rel="external">LinkedIn</a>
+        <a href={site.links.find((l) => l.label === "TryHackMe")?.url} rel="external">TryHackMe</a>
+        <a href={site.links.find((l) => l.label === "CTFtime")?.url} rel="external">CTFtime</a>
+      </nav>
+      <p class="foot__end">{new Date().getUTCFullYear()} · {site.profile.motto}</p>
+    </div>
+  </footer>
+  <Palette />
+  <div id="rmp-pet-root"></div>
+  <script>
+    // The pet is mounted manually so the strict hash-only CSP stays untouched (Astro
+    // island bootstrap would add inline scripts). In dev, @vitejs/plugin-react's Fast
+    // Refresh wrapper needs its preamble before any JSX module evaluates, so install it
+    // before dynamically importing the React component tree.
+    (async () => {
+      if (import.meta.env.DEV) {
+        const refreshPath = "/@react-refresh";
+        const { injectIntoGlobalHook } = await import(/* @vite-ignore */ refreshPath);
+        injectIntoGlobalHook(window);
+        const w = window as unknown as Record<string, unknown>;
+        w.$RefreshReg$ = () => {};
+        w.$RefreshSig$ = () => (type: unknown) => type;
+      }
+      const { mountRetroPet } = await import("../components/pet/mountPet");
+      mountRetroPet("rmp-pet-root");
+    })();
+    // heading moons wax down the page: a thin crescent at the first, nearly full at the last
+    // (always a sliver of shadow, so even the last one reads as a moon, not a dot)
+    import { decorPath } from "../lib/moon";
+    const hs = [...document.querySelectorAll<HTMLElement>(":is(.b-h, h2.label, .tb__h, .month__h, .prose h2)")].filter((h) => h.offsetParent);
+    hs.forEach((h, i) => {
+      const phase = hs.length > 1 ? 0.09 + 0.28 * (i / (hs.length - 1)) : 0.25;
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill-opacity='.26'/><path d='${decorPath(phase, 12, 11)}'/></svg>`;
+      h.style.setProperty("--moon-mask", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+    });
+
+    // All blocks render immediately without scroll-reveal opacity delays for 60fps scrolling.
+  </script>
+</body>
+</html>
+
+<style>
+  /* short pages: keep the footer at the bottom of the screen */
+  :global(body) { display: flex; flex-direction: column; min-height: 100svh; }
+  .main { flex: 1 0 auto; }
+  .skip { position: absolute; left: var(--s4); top: -4rem; z-index: 10; padding: var(--s2) var(--s4); background: var(--moon); color: #0b0e13; font: 500 var(--t-small)/1.4 var(--sans); }
+  .skip:focus { top: var(--s4); }
+  /* Wide Tiling 2 frame across all pages */
+  .main { display: block; width: min(94vw, 1460px); margin-inline: auto; padding-block: 14px 0; outline: none; }
+  .main--wide { width: min(94vw, 1460px); padding-block: 14px 0; }
+  .foot {
+    position: relative;
+    width: min(94vw, 1460px); margin: 14px auto var(--s5);
+    display: grid; gap: 0;
+    padding: 16px 22px;
+    background: var(--bg-1);
+    border: 1px solid var(--rule-2);
+    font-size: var(--t-small); color: var(--muted);
+  }
+  .foot::before { content: ""; position: absolute; top: 0; left: 0; width: 8px; height: 8px; border-top: 2px solid var(--moon); border-left: 2px solid var(--moon); pointer-events: none; }
+  .foot::after { content: ""; position: absolute; bottom: 0; right: 0; width: 8px; height: 8px; border-bottom: 2px solid var(--lily); border-right: 2px solid var(--lily); pointer-events: none; }
+  .virtues { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2) clamp(.9rem, 3vw, 3rem); padding-bottom: 18px; border-bottom: 1px solid var(--rule); }
+  .virtues li { position: relative; display: block; line-height: 0; font-size: 1.375rem; color: color-mix(in oklab, var(--lily) 52%, var(--bg)); cursor: default; outline-offset: 4px; transition: color .2s var(--ease); }
+  .virtue__en { position: absolute; left: 50%; top: calc(100% + 4px); translate: -50% -2px; white-space: nowrap; font: 400 0.7rem/1 var(--hud); color: var(--fg-2); opacity: 0; transition: opacity .2s var(--ease), translate .2s var(--ease); }
+  .virtues li:is(:hover, :focus, :focus-within) { color: var(--lily); }
+  .virtues li:is(:hover, :focus, :focus-within) .virtue__en { opacity: 1; translate: -50% 0; }
+  .foot__ring { min-width: 0; padding-block: 14px; border-bottom: 1px solid var(--rule); }
+  .foot__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 14px; }
+  .foot__who { display: flex; align-items: center; gap: var(--s3); }
+  .foot__name { font: 700 0.85em/1 var(--hud); color: var(--fg); }
+  .foot nav { display: flex; flex-wrap: wrap; gap: var(--s4); font-family: var(--hud); font-size: 0.75rem; }
+  .foot a { color: var(--fg); transition: color .2s; }
+  .foot a:hover { color: var(--bone); }
+  .foot__end { font-family: var(--hud); font-size: 0.75rem; color: var(--muted); }
+  @media (max-width: 860px) {
+    .main { padding-block: 14px 0; }
+    .main--wide { padding-block: 14px 0; }
+    .foot { padding: 14px 16px; }
+    .virtues li { font-size: 1.125rem; }
+    .foot__bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .foot__ring { padding-block: 12px; }
+  }
+</style>

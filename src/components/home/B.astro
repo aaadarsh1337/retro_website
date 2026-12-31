@@ -1,0 +1,550 @@
+---
+// Home, "Clean Nocturne — Tiling 2": Calm, uncluttered, balanced 12-col 8-bit bento grid.
+// Focal 8-bit artwork lives in the Hero panorama, dithered Avatar, Kuro-Neko, and Threat Harbour radar.
+import Latest from "./Latest.astro";
+import Blades from "../Blades.astro";
+import { site } from "../../config";
+import { homeData } from "../../lib/home";
+import { moonPhase, tonightLine } from "../../lib/moon";
+import { days, cutoff } from "../../lib/intel";
+import { day, num } from "../../lib/format";
+import { bioHtml } from "../../lib/bio";
+
+const d = await homeData();
+const p = site.profile;
+const m = d.metrics;
+const tonight = moonPhase(new Date());
+const stats = [
+  { value: site.stats[0].value, label: site.stats[0].label, color: "var(--blue)", icon: "trophy" },
+  { value: site.stats[1].value, label: site.stats[1].label, color: "var(--sage)", icon: "map" },
+  { value: String(d.writeups.length), label: "CTF writeups", color: "var(--bone)", icon: "scroll" },
+  { value: `#${d.ranked[0].rank}`, label: "best CTF finish", color: "var(--lantern)", icon: "flag" },
+];
+
+const series = days(m).slice(-60);
+const cut = cutoff(m);
+const since = new Date(`${m.observation_period.start}T00:00:00Z`);
+const users = m.logins.top_usernames.slice(0, 2);
+const pws = (m.logins.top_passwords ?? []).slice(0, 2);
+const maxUser = users[0]?.count || 1;
+const maxPw = pws[0]?.count || 1;
+const topCmd = m.commands.top_commands[0];
+const cats = m.behavioral_command_categories as Record<string, number>;
+const catTotal = Object.values(cats).reduce((a, b) => a + b, 0);
+const discovery = Math.round(((cats.discovery ?? 0) / catTotal) * 100);
+
+const TAG_FOR: Record<string, string> = {
+  "Reverse Engineering": "rev",
+  "Binary Exploitation": "pwn",
+  "Web Exploitation": "web",
+  OSINT: "osint",
+};
+const writeupCount = (tag: string) => d.writeups.filter((w) => w.tags.includes(tag)).length;
+const rest = (detail: string) => detail.replace(/^[^#]*#\d+\s*/, "").replace(/^Overall$/, "overall");
+---
+
+<div class="grid">
+  <!-- ROW 1: HERO (8 cols) + CHARACTER SHEET (4 cols) -->
+  <section class="tile t-hero" id="hero-tile">
+    <canvas id="hero-scene" class="hero-bg-canvas" aria-hidden="true"></canvas>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <p class="eyebrow">
+        <span class="b-handle"><span class="cursor" aria-hidden="true"></span>@{p.handle}</span>
+        <span class="b-sep" aria-hidden="true">//</span>
+        <span data-moon-line>{tonightLine(tonight)}</span>
+      </p>
+      <h1 class="hero-name">{p.name}</h1>
+      <p class="hero-tag">
+        {p.tagline.map((t, i) => <>{i > 0 && <span class="b-sep" aria-hidden="true"> / </span>}<span>{t}</span></>)}
+      </p>
+      <p class="hero-bio" set:html={bioHtml([p.bio[0]])[0]} />
+    </div>
+
+    <p class="hero-btns">
+      <a class="btn btn--primary" href="/writeups/">Read writeups ({d.writeups.length}) <span class="arr">→</span></a>
+      <a class="btn" href="/blog/">Blog</a>
+      <a class="btn" href="/intel/">Threat Harbour</a>
+      <a class="btn" href="/about/">About me</a>
+    </p>
+  </section>
+
+  <aside class="tile t-char" aria-label="Character profile">
+    <div class="av-box">
+      <div class="av-top">
+        <div class="av-wrap">
+          <picture>
+            <source srcset={p.avatar} type="image/webp" />
+            <img src={p.avatarFallback} width="288" height="512" alt="Avatar: a lone swordsman under a full moon, in a field of red spider lilies." loading="eager" />
+          </picture>
+        </div>
+        <div class="av-side-art" id="av-side-box" aria-hidden="true">
+          <canvas id="av-side-scene" class="av-side-art__canvas"></canvas>
+        </div>
+      </div>
+      <div class="char-info">
+        <div class="char-head">
+          <span class="char-handle">{p.name}</span>
+          <span class="char-lvl">LVL 1337</span>
+        </div>
+        <dl class="kv">
+          <div><dt>Focus</dt><dd>{p.focus}</dd></div>
+          <div><dt>Group</dt><dd><a class="link" href={p.group.page}>{p.group.name}</a></dd></div>
+          <div><dt>Team</dt><dd><a class="link" href={`${p.group.page}#h3ap`}>{p.team}</a></dd></div>
+          <div><dt>Former</dt><dd>{p.formerTeam.name}</dd></div>
+          <div><dt>Moon</dt><dd data-moon-name>{tonight.name}</dd></div>
+          <div><dt>Motto</dt><dd class="kv__motto">"{p.motto}"</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="char-meta">
+      <div class="char-meta__row char-meta__row--aka">
+        <span class="char-meta__k">AKA</span>
+        <span class="char-aka">
+          {[p.handle, ...p.aliases].map((a, i, arr) => (
+            <span class={i === 0 ? "char-aka__item char-aka__item--main" : "char-aka__item"}>
+              {a}{i < arr.length - 1 && <span class="char-aka__sep" aria-hidden="true"> · </span>}
+            </span>
+          ))}
+        </span>
+      </div>
+      <div class="char-meta__row"><span class="char-meta__k">BASE</span><span class="char-meta__v">{p.location} (IST)</span></div>
+    </div>
+
+    <div class="neko-strip">
+      <span>KURO-NEKO // GUARDIAN</span>
+      <svg class="neko-svg" width="34" height="28" viewBox="0 0 13 11" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="2" y="1" width="2" height="2" fill="#1e2430"/>
+        <rect x="7" y="1" width="2" height="2" fill="#1e2430"/>
+        <rect x="2" y="3" width="7" height="4" fill="#1e2430"/>
+        <rect class="neko-eye" x="3" y="4" width="1" height="1" fill="#d2b177"/>
+        <rect class="neko-eye" x="7" y="4" width="1" height="1" fill="#d2b177"/>
+        <rect x="2" y="6" width="7" height="1" fill="#cf7c71"/>
+        <rect x="8" y="7" width="2" height="1" fill="#cf7c71"/>
+        <rect x="3" y="7" width="6" height="3" fill="#1e2430"/>
+        <rect class="neko-tail" x="9" y="5" width="2" height="3" fill="#2a3242"/>
+        <rect x="3" y="10" width="2" height="1" fill="#ece8de"/>
+        <rect x="7" y="10" width="2" height="1" fill="#ece8de"/>
+      </svg>
+    </div>
+  </aside>
+
+  <!-- ROW 2: 4 STAT TILES (3 cols each) -->
+  {stats.map((s) => (
+    <div class="tile t-stat">
+      <div>
+        <div class="stat-v" style={`color:${s.color}`}>{s.value}</div>
+        <div class="stat-k">{s.label}</div>
+      </div>
+      {s.icon === "trophy" && (
+        <svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="3" y="2" width="6" height="2" fill="#8fb3e8"/><rect x="4" y="4" width="4" height="3" fill="#8fb3e8"/>
+          <rect x="5" y="7" width="2" height="2" fill="#d2b177"/><rect x="3" y="9" width="6" height="2" fill="#d2b177"/>
+        </svg>
+      )}
+      {s.icon === "map" && (
+        <svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="2" width="8" height="8" fill="#1a221d"/><rect x="2" y="2" width="8" height="2" fill="#a8b893"/>
+          <rect x="4" y="6" width="2" height="2" fill="#a8b893"/><rect x="6" y="4" width="2" height="4" fill="#a8b893"/>
+        </svg>
+      )}
+      {s.icon === "scroll" && (
+        <svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="1" width="6" height="10" fill="#232a38"/><rect x="8" y="3" width="2" height="8" fill="#1a202b"/>
+          <rect x="3" y="3" width="4" height="1" fill="#ece8de"/><rect x="3" y="5" width="4" height="1" fill="#8bb3ad"/><rect x="3" y="7" width="3" height="1" fill="#8bb3ad"/>
+        </svg>
+      )}
+      {s.icon === "flag" && (
+        <svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="2" width="1" height="8" fill="#ece8de"/><rect x="3" y="2" width="7" height="4" fill="#cf7c71"/>
+          <rect x="5" y="3" width="2" height="2" fill="#d2b177"/>
+        </svg>
+      )}
+    </div>
+  ))}
+
+  <!-- ROW 3: LATEST (5 cols) + THREAT HARBOUR (7 cols) -->
+  <section class="tile t-latest" aria-labelledby="latest-h">
+    <div class="sec-h">
+      <h2 id="latest-h">Latest</h2>
+      <a class="sec-h__more" href="/writeups/">All ({d.latest.length}) →</a>
+    </div>
+    <Latest items={d.latest.slice(0, 4)} />
+  </section>
+
+  <section class="tile t-intel" aria-labelledby="th-h">
+    <div class="sec-h">
+      <h2 id="th-h">{site.flagship.name}</h2>
+      <a class="sec-h__more" href="/intel/" style="color:var(--tide);">LIVE · {day(cut)} →</a>
+    </div>
+
+    <div class="th-head">
+      <div>
+        <div class="th-num">{num(m.totals.total_events)}</div>
+        <div class="th-sub">
+          SSH events since {day(since)} · {num(m.sources.unique_source_ips)} IPs · {num(m.sessions.unique_session_ids)} sessions · {discovery}% recon
+        </div>
+      </div>
+      <svg class="radar" viewBox="0 0 52 52" aria-hidden="true">
+        <rect x="1" y="1" width="50" height="50" fill="#090d12" stroke="#2c3544" stroke-width="2"/>
+        <circle cx="26" cy="26" r="19" fill="none" stroke="#1d2736" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="26" cy="26" r="9.5" fill="none" stroke="#1d2736" stroke-width="1.5"/>
+        <line x1="26" y1="3" x2="26" y2="49" stroke="#18202c" stroke-width="1"/>
+        <line x1="3" y1="26" x2="49" y2="26" stroke="#18202c" stroke-width="1"/>
+        <g class="radar-sweep">
+          <path d="M26,26 L26,6 A20,20 0 0,1 43,15 Z" fill="#8bb3ad" fill-opacity="0.24"/>
+          <line x1="26" y1="26" x2="26" y2="6" stroke="#8bb3ad" stroke-width="2"/>
+        </g>
+        <rect class="radar-blip" x="33" y="14" width="4" height="4" fill="#cf7c71"/>
+        <rect class="radar-blip" x="15" y="32" width="3" height="3" fill="#d2b177" style="animation-delay:0.7s;"/>
+      </svg>
+    </div>
+
+    <Blades series={series} height={74} labels={false} class="th__chart" />
+
+    <div class="th-meters">
+      <div>
+        <h3 class="th-subh">Top usernames</h3>
+        <ol class="meter-list">
+          {users.map((u) => (
+            <li>
+              <div class="m-row"><strong>{u.value}</strong><span>{num(u.count)}</span></div>
+              <div class="m-track"><div class="m-fill" style={`width:${Math.max(10, Math.round((u.count / maxUser) * 100))}%`}></div></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div>
+        <h3 class="th-subh">Top passwords</h3>
+        <ol class="meter-list">
+          {pws.map((u) => (
+            <li>
+              <div class="m-row"><strong>{u.value}</strong><span>{num(u.count)}</span></div>
+              <div class="m-track"><div class="m-fill m-fill--tide" style={`width:${Math.max(10, Math.round((u.count / maxPw) * 100))}%`}></div></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <p class="th-cmd"><code>$ {topCmd.input}</code> <span>({num(topCmd.count)}×)</span></p>
+  </section>
+
+  <!-- ROW 4: CTF RESULTS (5 cols) + TOOLBOX & PROFILES (7 cols) -->
+  <section class="tile t-ranks" aria-labelledby="res-h">
+    <div class="sec-h">
+      <h2 id="res-h">CTF results</h2>
+      <a class="sec-h__more" href="/achievements/">All ({d.ranked.length}) →</a>
+    </div>
+    <ol class="row-list">
+      {d.ranked.slice(0, 4).map((r, idx) => (
+        <li>
+          <a class="row-item" href={r.url} rel="external">
+            <div>
+              <div class="row-item__t">{r.title.replace(" 2026", "").replace(" - Qualifiers", " Quals").replace(" - Finals", " Finals")}</div>
+              <div class="row-item__sub">{rest(r.detail)}, with {r.team}</div>
+            </div>
+            <span class="rank-badge" style={`color:${idx === 0 ? "var(--sage)" : idx === 1 ? "var(--lantern)" : "var(--blue)"}`}>
+              <svg width="12" height="12" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="2" y="1" width="4" height="4" fill="currentColor"/><rect x="3" y="5" width="2" height="2" fill="#ece8de"/>
+              </svg>
+              #{r.rank}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="tile t-skills" aria-label="Toolbox and links">
+    <div class="sec-h">
+      <h2>Toolbox &amp; profiles</h2>
+      <a class="sec-h__more" href="/about/#skills">About &amp; repos →</a>
+    </div>
+    <div class="pills">
+      {site.skills.flatMap((group) =>
+        group.items.flatMap((item) => {
+          const tag = TAG_FOR[item];
+          const n = tag ? writeupCount(tag) : 0;
+          if (n) return [<a class="pill pill--hi" href={`/writeups/?tag=${tag}`}>{item} <span>({n})</span></a>];
+          if (item.includes(": ")) {
+            const [, v] = item.split(": ");
+            return v.split(", ").map((tool) => <span class="pill">{tool}</span>);
+          }
+          return [<span class="pill">{item}</span>];
+        })
+      )}
+    </div>
+    <div class="prof-strip">
+      {site.links.slice(0, 6).map((l) => (
+        <a class="prof-link" href={l.url} rel="external">{l.label} <span aria-hidden="true">↗</span></a>
+      ))}
+    </div>
+  </section>
+</div>
+
+<style>
+  .grid {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px;
+    align-items: stretch;
+  }
+  .tile {
+    position: relative;
+    background: var(--bg-1);
+    border: 1px solid var(--rule-2);
+    padding: 20px 22px;
+    min-width: 0;
+    overflow: hidden;
+    transition: border-color .2s var(--ease);
+  }
+  .tile:hover { border-color: #3c485d; }
+  .tile::before {
+    content: ""; position: absolute; top: 0; left: 0; width: 8px; height: 8px; z-index: 4;
+    border-top: 2px solid var(--moon); border-left: 2px solid var(--moon); pointer-events: none;
+  }
+  .tile::after {
+    content: ""; position: absolute; bottom: 0; right: 0; width: 8px; height: 8px; z-index: 4;
+    border-bottom: 2px solid var(--lily); border-right: 2px solid var(--lily); pointer-events: none;
+  }
+
+  .t-hero { grid-column: span 8; display: flex; flex-direction: column; justify-content: flex-start; gap: 16px; padding: 24px 26px; }
+  .t-char { grid-column: span 4; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .t-stat { grid-column: span 3; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .t-latest { grid-column: span 5; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; }
+  .t-intel { grid-column: span 7; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; }
+  .t-ranks { grid-column: span 5; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; }
+  .t-skills { grid-column: span 7; display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; }
+
+  /* Hero Canvas + Scrim */
+  .hero-bg-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+    image-rendering: pixelated; display: block;
+  }
+  .hero-scrim {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(11, 14, 19, 0.94) 0%, rgba(11, 14, 19, 0.80) 44%, rgba(11, 14, 19, 0.14) 76%, transparent 100%);
+  }
+  :global(:root[data-theme="dawn"]) .hero-scrim {
+    background: linear-gradient(90deg, rgba(237, 239, 241, 0.94) 0%, rgba(237, 239, 241, 0.82) 52%, rgba(237, 239, 241, 0.35) 100%);
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 54ch; }
+  .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--hud); font-size: 0.75rem; color: var(--tide); margin-bottom: 10px; }
+  .b-handle {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 3px 8px; background: var(--bg); border: 1px solid var(--rule-2);
+    color: var(--bone); font-weight: 700; font-size: 0.8rem;
+  }
+  .b-sep { color: var(--faint); }
+  .cursor { display: inline-block; width: 6px; height: 11px; background: var(--lily); animation: blink 1.1s steps(2, start) infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  .hero-name { font-family: var(--hud); font-weight: 700; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.65rem); line-height: 1.12; color: var(--bone); margin-bottom: 8px; }
+  .hero-tag { font-family: var(--hud); font-size: 0.8rem; color: var(--blue); margin-bottom: 10px; }
+  .hero-bio { font-size: var(--t-body); line-height: 1.62; color: var(--fg); }
+  .hero-btns { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+
+  /* Character Card */
+  .av-box { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 14px 16px; align-items: stretch; }
+  .av-top { display: contents; }
+  .av-wrap { grid-column: 1; grid-row: 1; position: relative; border: 1px solid var(--rule-2); background: #090c12; padding: 3px; display: flex; }
+  .av-wrap picture { display: block; width: 100%; height: 100%; }
+  .av-wrap img {
+    width: 100%; height: 100%; min-height: 168px; aspect-ratio: 288 / 400; display: block; object-fit: cover; object-position: center 18%;
+  }
+  .av-side-art {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    height: 132px;
+    border: 1px solid var(--rule-2);
+    background: #090c13;
+    overflow: hidden;
+  }
+  .av-side-art__canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .char-info { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0; }
+  .char-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-2); font-family: var(--hud); font-size: 0.68rem; color: var(--muted); }
+  .char-handle { font-size: 0.88rem; font-weight: 700; color: var(--blue); letter-spacing: 0.01em; }
+  .char-lvl { color: var(--lantern); white-space: nowrap; }
+  .kv { display: grid; gap: 5px; font-size: 0.94rem; }
+  .kv div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--rule); padding-bottom: 3px; }
+  .kv div:last-child { border-bottom: 0; padding-bottom: 0; }
+  .kv dt { font-family: var(--hud); font-size: 0.66rem; color: var(--muted); }
+  .kv dd { margin: 0; color: var(--bone); text-align: right; }
+  .kv__motto { color: var(--lily) !important; }
+
+  .char-meta {
+    display: grid; gap: 5px;
+    padding: 8px 10px;
+    background: var(--bg); border: 1px solid var(--rule);
+    font-size: 0.86rem; color: var(--fg);
+  }
+  .char-meta__row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .char-meta__k { font-family: var(--hud); font-size: 0.64rem; color: var(--muted); flex: none; }
+  .char-meta__v, .char-aka { text-align: right; }
+
+  .neko-strip {
+    padding-top: 8px; border-top: 1px solid var(--rule);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-family: var(--hud); font-size: 0.68rem; color: var(--muted);
+  }
+  .neko-svg .neko-eye { animation: neko-blink 4.5s steps(1) infinite; }
+  .neko-svg .neko-tail { animation: neko-wag 1.4s steps(2, end) infinite; }
+  @keyframes neko-blink { 0%, 92%, 100% { opacity: 1; } 95% { opacity: 0; } }
+  @keyframes neko-wag { 0% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+
+  /* Stats */
+  .stat-v { font-family: var(--hud); font-weight: 700; font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem); line-height: 1.1; margin-bottom: 3px; }
+  .stat-k { font-family: var(--hud); font-size: 0.68rem; color: var(--muted); }
+
+  /* Headings & Lists */
+  .sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sec-h h2 { font-family: var(--hud); font-weight: 700; font-size: 0.88rem; color: var(--bone); }
+  .sec-h__more { font-family: var(--hud); font-size: 0.72rem; color: var(--blue); }
+  .sec-h__more:hover { color: var(--bone); }
+
+  .row-list { list-style: none; display: grid; gap: 8px; }
+  .row-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 12px; background: var(--bg); border: 1px solid var(--rule);
+    transition: border-color .18s var(--ease), background-color .18s var(--ease);
+  }
+  .row-item:hover { background: var(--bg-2); border-color: var(--rule-2); }
+  .row-item__t { font-size: 1rem; font-weight: 500; color: var(--bone); line-height: 1.25; }
+  .row-item__sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+  .rank-badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--hud); font-size: 0.72rem; white-space: nowrap; }
+
+  /* Threat Harbour (Airy, 7 cols) */
+  .th-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .th-num { font-family: var(--hud); font-weight: 700; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); color: var(--bone); line-height: 1.1; }
+  .th-sub { font-size: 0.92rem; color: var(--muted); margin-top: 4px; }
+  .radar { position: relative; width: 52px; height: 52px; flex: none; }
+  .radar-sweep { transform-origin: 26px 26px; animation: radar-spin 3.6s linear infinite; }
+  @keyframes radar-spin { to { transform: rotate(360deg); } }
+  .radar-blip { animation: blip 1.8s steps(2, start) infinite; }
+  @keyframes blip { 50% { opacity: 0.25; } }
+
+  .t-intel :global(.th__chart) { margin-block: 2px; }
+  .th-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .th-subh { font-family: var(--hud); font-size: 0.68rem; color: var(--muted); margin-bottom: 6px; }
+  .meter-list { list-style: none; display: grid; gap: 7px; }
+  .m-row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; margin-bottom: 3px; color: var(--muted); }
+  .m-row strong { color: var(--bone); font-weight: 500; }
+  .m-track { height: 6px; background: var(--bg); border: 1px solid var(--rule-2); }
+  .m-fill { height: 100%; background: var(--lily); }
+  .m-fill--tide { background: var(--tide); }
+
+  .th-cmd { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 0.88rem; color: var(--muted); overflow-wrap: anywhere; }
+  .th-cmd code { font-family: var(--code); color: var(--blue); }
+
+  /* Toolbox & Profiles (Clean flat pills + bottom profile strip) */
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { font-family: var(--hud); font-size: 0.72rem; padding: 6px 10px; background: var(--bg); border: 1px solid var(--rule-2); color: var(--fg-2); }
+  .pill--hi { color: var(--bone); border-color: color-mix(in srgb, var(--blue) 50%, var(--rule-2)); }
+  .pill--hi:hover { border-color: var(--blue); background: var(--bg-2); }
+  .pill--hi span { color: var(--blue); }
+
+  .prof-strip {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .prof-link {
+    font-family: var(--hud); font-size: 0.72rem; padding: 6px 11px;
+    background: var(--bg); border: 1px solid var(--rule); color: var(--fg);
+    transition: border-color .18s var(--ease), color .18s var(--ease);
+  }
+  .prof-link:hover { border-color: var(--blue); color: var(--bone); }
+  .prof-link span { color: var(--blue); }
+
+  @media (max-width: 1180px) {
+    .t-hero { grid-column: span 7; }
+    .t-char { grid-column: span 5; }
+    .t-latest { grid-column: span 5; }
+    .t-intel { grid-column: span 7; }
+    .t-ranks { grid-column: span 5; }
+    .t-skills { grid-column: span 7; }
+  }
+  @media (max-width: 960px) {
+    .t-char { order: 1; grid-column: span 12; }
+    .t-hero { order: 2; grid-column: span 12; }
+    .t-stat { order: 3; grid-column: span 6; }
+    .t-latest { order: 4; grid-column: span 12; }
+    .t-intel { order: 5; grid-column: span 12; }
+    .t-ranks { order: 6; grid-column: span 6; }
+    .t-skills { order: 7; grid-column: span 6; }
+  }
+  @media (max-width: 720px) {
+    .t-ranks, .t-skills { grid-column: span 12; }
+  }
+  @media (max-width: 640px) {
+    .grid { gap: 10px; }
+    .tile { padding: 15px 16px; }
+    .t-hero { padding: 18px 16px; gap: 14px; }
+    .hero-bg-canvas { opacity: 0.6; }
+    .hero-scrim {
+      background: linear-gradient(180deg, rgba(11, 14, 19, 0.72) 0%, rgba(11, 14, 19, 0.86) 58%, rgba(11, 14, 19, 0.94) 100%);
+    }
+    :global(:root[data-theme="dawn"]) .hero-scrim {
+      background: linear-gradient(180deg, rgba(237, 239, 241, 0.78) 0%, rgba(237, 239, 241, 0.90) 60%, rgba(237, 239, 241, 0.96) 100%);
+    }
+    .hero-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hero-btns .btn { width: 100%; justify-content: center; padding-inline: 8px; }
+    .av-box { grid-template-columns: 1fr; gap: 12px; }
+    .av-top { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+    .av-wrap, .char-info, .av-side-art { grid-column: auto; grid-row: auto; }
+    .av-wrap img { min-height: 148px; }
+    .av-side-art { height: 100%; min-height: 148px; }
+    .char-meta { gap: 8px; padding: 10px; }
+    .char-meta__row--aka {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .char-aka {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      text-align: left;
+    }
+    .char-aka__item {
+      font-family: var(--hud);
+      font-size: 0.66rem;
+      line-height: 1.2;
+      padding: 4px 7px;
+      background: var(--bg-2);
+      border: 1px solid var(--rule-2);
+      color: var(--fg);
+    }
+    .char-aka__item--main {
+      color: var(--blue);
+      border-color: color-mix(in srgb, var(--blue) 48%, var(--rule-2));
+    }
+    .char-aka__sep { display: none; }
+    .t-stat { padding: 12px 14px; }
+    .th-meters { grid-template-columns: 1fr; gap: 12px; }
+    .radar { width: 44px; height: 44px; }
+  }
+  @media (max-width: 360px) {
+    .t-stat { grid-column: span 12; }
+    .av-top { grid-template-columns: 92px minmax(0, 1fr); }
+    .hero-btns { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  import { mountHeroScene, mountAvatarSideScene } from "../../lib/pixelScenes";
+
+  const heroEl = document.getElementById("hero-tile");
+  const heroCanvas = document.getElementById("hero-scene") as HTMLCanvasElement | null;
+  if (heroEl && heroCanvas) mountHeroScene(heroEl, heroCanvas);
+
+  const avSideEl = document.getElementById("av-side-box");
+  const avSideCanvas = document.getElementById("av-side-scene") as HTMLCanvasElement | null;
+  if (avSideEl && avSideCanvas) mountAvatarSideScene(avSideEl, avSideCanvas);
+</script>

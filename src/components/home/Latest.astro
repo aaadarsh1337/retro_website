@@ -1,0 +1,46 @@
+---
+import Tier from "../Tier.astro";
+import { day, iso } from "../../lib/format";
+interface Item { kind: "writeup" | "blog"; title: string; url: string; date: Date | null; where: string; tier: "easy" | "medium" | "hard" | null; difficulty: string | null; tags: string[] }
+interface Props { items: Item[]; size?: "large" | "small" }
+const { items, size = "small" } = Astro.props;
+---
+<ol class:list={["latest", `latest--${size}`]}>
+  {items.map((it) => (
+    <li>
+      <a href={it.url}>
+        <span class="latest__t">{it.title}</span>
+        <span class="latest__m">
+          <span class:list={["latest__k", `latest__k--${it.kind}`]}>{it.kind === "blog" ? "Blog" : it.where}</span>
+          {it.tier && <Tier tier={it.tier} label={it.difficulty} />}
+          {it.tags.map((t) => <span class="tag" data-tag={t}>{t}</span>)}
+        </span>
+        <time datetime={iso(it.date)}>{day(it.date)}</time>
+        <span class="cue" aria-hidden="true">→</span>
+      </a>
+    </li>
+  ))}
+</ol>
+<style>
+  .latest { list-style: none; display: grid; gap: 7px; }
+  /* Compact 2-row card: title on top, platform/tier/tags + date inline below */
+  .latest a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 1.1rem; grid-template-areas: "title title cue" "meta date cue"; gap: 4px var(--s3); align-items: center; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 0; overflow: hidden; background: var(--bg); transition: background-color .18s var(--ease), border-color .18s var(--ease); }
+  .latest a::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--lily); opacity: 0; transition: opacity .15s; }
+  @media (hover: hover) {
+    .latest a:hover { background: var(--bg-2); border-color: var(--rule-2); }
+    .latest a:hover::before { opacity: 1; }
+  }
+  .latest a:active { background: var(--bg-3); }
+  .latest__t { grid-area: title; font-weight: 500; font-size: 1rem; color: var(--bone); transition: color .15s; line-height: 1.25; }
+  .latest__m { grid-area: meta; }
+  .latest time { grid-area: date; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .latest--large .latest__t { font-size: clamp(1.15rem, 1rem + 0.8vw, 1.5rem); }
+  .latest a:hover .latest__t { color: var(--bone); }
+  .latest__m { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: .25rem .65rem; font-family: var(--hud); font-size: 0.68rem; }
+  .latest__k { color: var(--fg-2); }
+  .latest__k--blog { color: var(--lantern); }
+  .latest .cue { grid-area: cue; font-size: 1.15rem; }
+  @media (max-width: 640px) {
+    .latest a { gap: var(--s2) var(--s3); padding: var(--s4); }
+  }
+</style>

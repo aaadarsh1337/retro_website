@@ -216,7 +216,7 @@ h2.label > a { margin-left: auto; font-family: var(--hud); }
 .prose hr { border: 0; height: 1px; /* taste-skill-ignore: renders the author's own --- */ background: var(--rule); margin-block: 2.5em; }
 .prose :not(pre) > code {
   font: 400 .84em/1 var(--code);
-  padding: .2em .4em; border-radius: 4px;
+  padding: .15em .38em; border-radius: 0;
   background: var(--bg-2); color: var(--bone-dim);
   border: 1px solid var(--rule);
   overflow-wrap: anywhere;
@@ -228,7 +228,7 @@ h2.label > a { margin-left: auto; font-family: var(--hud); }
 .prose blockquote.flag { border-left-color: var(--sage); font-style: normal; background: color-mix(in srgb, var(--sage) 7%, transparent); padding: .8em 1.1em; }
 
 .prose .table { overflow-x: auto; border: 1px solid var(--rule-2); border-radius: 0; background: var(--bg-1); scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
-.prose table { width: 100%; border-collapse: collapse; font-size: var(--t-small); line-height: 1.6; }
+.prose table { width: 100%; border-collapse: collapse; font-size: var(--t-small); line-height: 1.6; font-variant-numeric: tabular-nums; }
 .prose th, .prose td { text-align: left; padding: .6em .95em; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .prose th { font: 500 var(--t-meta)/1.4 var(--sans); color: var(--muted); background: var(--bg-2); white-space: nowrap; }
 .prose tr:last-child td { border-bottom: 0; }

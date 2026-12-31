@@ -7,6 +7,8 @@
    Article.astro sets `.body { max-width: none }` so all prose and blocks span the
    full width of the article card end to end. */
 .article .body > :is(p, li) { hanging-punctuation: first; }
+/* Keep prose lines comfortable (~70ch) while listings, figures, tables, and diagrams use full card width */
+.article .prose > :is(p, ul, ol, blockquote, h2, h3, h4, h5, h6, details) { max-width: 72ch; }
 .prose h2 { margin-top: 2.5rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); }
 .prose h2:first-child, .prose hr + h2 { margin-top: 0; padding-top: 0; border-top: 0; }
 .prose hr + h2 { margin-top: 1.75rem; }

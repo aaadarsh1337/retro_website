@@ -918,7 +918,7 @@ export function mountAboutScene(boxEl: HTMLElement, canvas: HTMLCanvasElement) {
     const rnd = makeRng(4242);
     const isBlood = document.documentElement.classList.contains("blood");
 
-    groundY = H - Math.max(14, Math.round(H * 0.18));
+    groundY = H - Math.max(8, Math.round(H * 0.12));
     const mx = Math.round(W * 0.25);
     const my = Math.max(14, Math.round(H * 0.23));
     const mr = Math.min(14, Math.max(8, Math.round(Math.min(W, H) * 0.13)));
@@ -1043,12 +1043,23 @@ export function mountAboutScene(boxEl: HTMLElement, canvas: HTMLCanvasElement) {
     b.fillStyle = "#2b161b";
     b.fillRect(tx, topY + 7, 1, 5);
 
-    // 3) Foreground grass ridge & Crimson Spider Lilies (Higanbana)
-    b.fillStyle = "#0e1513";
-    b.fillRect(0, groundY, W, H - groundY);
+    // 3) Textured mossy foreground meadow, stone shrine path & Crimson Spider Lilies
+    for (let y = groundY; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const d = BAYER4[y & 3][x & 3] / 16;
+        const depth = (y - groundY) / Math.max(1, H - groundY);
+        const onPath = Math.abs(x - tx) < pOff - 2 + Math.round(depth * 5);
+        if (onPath && ((x + y * 3) % 5 !== 0)) {
+          b.fillStyle = d > 0.55 ? "#2e394d" : "#1d2536";
+        } else {
+          b.fillStyle = d > 0.68 ? "#2b402c" : d > 0.35 ? "#1b2b20" : "#121d17";
+        }
+        b.fillRect(x, y, 1, 1);
+      }
+    }
     for (let x = 0; x < W; x++) {
       const h = (x * 7 + 3) % 4;
-      b.fillStyle = x % 3 === 0 ? "#243627" : "#18241d";
+      b.fillStyle = x % 3 === 0 ? "#314a32" : "#1d2e23";
       b.fillRect(x, groundY - h, 1, h + 1);
     }
 

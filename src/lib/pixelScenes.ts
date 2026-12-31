@@ -889,3 +889,226 @@ export function mountAvatarSideScene(boxEl: HTMLElement, canvas: HTMLCanvasEleme
     requestAnimationFrame(loop);
   }
 }
+
+/**
+ * 6. About Page Scene (focused 3-element Shrine Study on a 2px pixel grid):
+ *    Cratered Moon + Mist + Weathered Crimson Torii Shrine Gate + Spider Lilies & Fireflies.
+ */
+export function mountAboutScene(boxEl: HTMLElement, canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 120;
+  let H = 120;
+  const bg = document.createElement("canvas");
+  let stars: { x: number; y: number; tw: boolean; ph: number; col: string }[] = [];
+  let fireflies: { x: number; y: number; vx: number; vy: number; ph: number; col: string }[] = [];
+  let groundY = 96;
+
+  function build() {
+    const r = boxEl.getBoundingClientRect();
+    if (r.width < 24 || r.height < 24) return;
+    W = Math.max(82, Math.round(r.width / 2));
+    H = Math.max(70, Math.round(r.height / 2));
+    canvas.width = W;
+    canvas.height = H;
+    bg.width = W;
+    bg.height = H;
+    const b = bg.getContext("2d")!;
+    const rnd = makeRng(4242);
+    const isBlood = document.documentElement.classList.contains("blood");
+
+    groundY = H - Math.max(14, Math.round(H * 0.18));
+    const mx = Math.round(W * 0.25);
+    const my = Math.max(14, Math.round(H * 0.23));
+    const mr = Math.min(14, Math.max(8, Math.round(Math.min(W, H) * 0.13)));
+
+    // 1) Bayer-dithered night sky & moonlight glow + low indigo mist band near ground
+    for (let y = 0; y < groundY; y++) {
+      for (let x = 0; x < W; x++) {
+        const d = BAYER4[y & 3][x & 3] / 16;
+        const t = y / groundY;
+        let col = isBlood ? "#10080a" : "#080b12";
+        if (t + (d - 0.5) * 0.14 > 0.72) col = isBlood ? "#291116" : "#151c2c";
+        else if (t + (d - 0.5) * 0.14 > 0.44) col = isBlood ? "#1a0d11" : "#0e1320";
+
+        const dm = Math.hypot(x - mx, y - my);
+        if (dm >= mr && dm < mr + 16) {
+          const glow = 1 - (dm - mr) / 16;
+          if (glow > d * 0.88 + 0.14) {
+            col = isBlood ? (glow > 0.62 ? "#471e1f" : "#261214") : (glow > 0.62 ? "#28364f" : "#151f31");
+          }
+        }
+        // Subtle drifting mist above foreground
+        if (y > groundY - 12) {
+          const mist = (y - (groundY - 12)) / 12;
+          if (mist * 0.85 > d + 0.2) col = isBlood ? "#36181c" : "#1f2a3f";
+        }
+        b.fillStyle = col;
+        b.fillRect(x, y, 1, 1);
+      }
+    }
+
+    stars = [];
+    for (let i = 0; i < 22; i++) {
+      const sx = Math.floor(4 + rnd() * (W - 8));
+      const sy = Math.floor(3 + rnd() * (groundY - 24));
+      if (Math.hypot(sx - mx, sy - my) < mr + 6) continue;
+      stars.push({
+        x: sx,
+        y: sy,
+        tw: i % 3 === 0,
+        ph: rnd() * 6.28,
+        col: i % 6 === 0 ? "#8fb3e8" : "#ece8de",
+      });
+    }
+
+    drawMoon(b, mx, my, mr, isBlood);
+
+    // Thin cloud wisps across upper sky
+    b.fillStyle = isBlood ? "#2b1518" : "#1a2438";
+    b.fillRect(mx + mr - 4, my + 2, 16, 2);
+    b.fillRect(mx + mr, my, 10, 2);
+    b.fillStyle = isBlood ? "#3b1c20" : "#243149";
+    b.fillRect(Math.max(2, mx - mr - 8), my - 4, 12, 1);
+
+    // 2) Grand Vermilion Torii Gate on stepped stone platform (right-center anchor)
+    const tx = Math.round(W * 0.63);
+    const gateW = Math.min(36, Math.max(26, Math.round(W * 0.3)));
+    const pOff = Math.floor(gateW * 0.32);
+    const gateH = Math.min(62, Math.max(36, Math.round(groundY * 0.66)));
+    const topY = groundY - gateH;
+
+    // Stepped stone foundation stairs
+    b.fillStyle = "#19202e";
+    b.fillRect(tx - pOff - 8, groundY - 4, pOff * 2 + 16, 4);
+    b.fillStyle = "#263145";
+    b.fillRect(tx - pOff - 5, groundY - 7, pOff * 2 + 10, 3);
+    b.fillStyle = "#485875";
+    b.fillRect(tx - pOff - 5, groundY - 7, pOff * 2 + 10, 1);
+    b.fillRect(tx - pOff - 8, groundY - 4, pOff * 2 + 16, 1);
+    // Moss accents along stone stairs
+    b.fillStyle = "#3c4b39";
+    b.fillRect(tx - pOff - 4, groundY - 7, 3, 1);
+    b.fillRect(tx + pOff + 1, groundY - 4, 4, 1);
+
+    // Torii pillars with 3-tone cylindrical shading (lit left edge facing moon!)
+    const pillTop = topY + 6;
+    const pillH = groundY - 7 - pillTop;
+    for (const px of [tx - pOff, tx + pOff - 3]) {
+      b.fillStyle = "#612029";
+      b.fillRect(px, pillTop, 3, pillH);
+      b.fillStyle = "#8a2f39";
+      b.fillRect(px, pillTop, 2, pillH);
+      b.fillStyle = "#cf676a"; // moonlit edge on left side of pillars
+      b.fillRect(px, pillTop, 1, pillH);
+      // Black stone plinth cuffs (kamebara)
+      b.fillStyle = "#11161f";
+      b.fillRect(px - 1, groundY - 11, 5, 4);
+      b.fillStyle = "#2b364a";
+      b.fillRect(px - 1, groundY - 11, 2, 1);
+    }
+
+    // Lower crossbeam (nuki) with protruding wooden wedges (kusabi)
+    const nukiY = topY + 13;
+    b.fillStyle = "#591d25";
+    b.fillRect(tx - pOff - 6, nukiY, pOff * 2 + 12, 3);
+    b.fillStyle = "#96333d";
+    b.fillRect(tx - pOff - 6, nukiY, pOff * 2 + 12, 1);
+    b.fillStyle = "#141821";
+    b.fillRect(tx - pOff - 1, nukiY - 1, 5, 1);
+    b.fillRect(tx + pOff - 4, nukiY - 1, 5, 1);
+
+    // Upper curved roof lintel (kasagi + shimaki)
+    const halfCap = Math.floor(gateW / 2) + 4;
+    b.fillStyle = "#202533"; // dark slate roof cap
+    b.fillRect(tx - halfCap, topY + 1, halfCap * 2, 2);
+    b.fillRect(tx - halfCap - 3, topY - 1, 4, 2);
+    b.fillRect(tx + halfCap - 1, topY - 1, 4, 2);
+    b.fillStyle = "#7a8aa6"; // silver moonlight highlight on kasagi top
+    b.fillRect(tx - halfCap - 3, topY - 1, 4, 1);
+    b.fillRect(tx - halfCap, topY + 1, halfCap, 1);
+    b.fillRect(tx + halfCap, topY - 1, 3, 1);
+    // Vermilion under-lintel (shimaki)
+    b.fillStyle = "#7a2730";
+    b.fillRect(tx - halfCap + 2, topY + 3, halfCap * 2 - 4, 3);
+    b.fillStyle = "#cf676a";
+    b.fillRect(tx - halfCap + 2, topY + 3, halfCap - 2, 1);
+
+    // Central shrine nameplate (gakuzuka) with gold trim
+    b.fillStyle = "#181d26";
+    b.fillRect(tx - 2, topY + 5, 5, 9);
+    b.fillStyle = "#d2b177";
+    b.fillRect(tx - 1, topY + 6, 3, 7);
+    b.fillStyle = "#2b161b";
+    b.fillRect(tx, topY + 7, 1, 5);
+
+    // 3) Foreground grass ridge & Crimson Spider Lilies (Higanbana)
+    b.fillStyle = "#0e1513";
+    b.fillRect(0, groundY, W, H - groundY);
+    for (let x = 0; x < W; x++) {
+      const h = (x * 7 + 3) % 4;
+      b.fillStyle = x % 3 === 0 ? "#243627" : "#18241d";
+      b.fillRect(x, groundY - h, 1, h + 1);
+    }
+
+    // Spider lilies framing left meadow and right edge of stone stairs
+    const lilySpots = [
+      [Math.round(W * 0.09), 7],
+      [Math.round(W * 0.17), 9],
+      [Math.round(W * 0.27), 6],
+      [Math.round(W * 0.36), 8],
+      [Math.round(W * 0.87), 7],
+      [Math.round(W * 0.94), 6],
+    ];
+    for (const [lx, lh] of lilySpots) {
+      if (lx > 4 && lx < W - 4) drawSpiderLily(b, lx, groundY + 1, lh);
+    }
+
+    fireflies = Array.from({ length: 7 }, (_, i) => ({
+      x: 8 + rnd() * (W - 16),
+      y: groundY - 6 - rnd() * Math.min(26, Math.round(groundY * 0.4)),
+      vx: (rnd() - 0.5) * 0.3,
+      vy: (rnd() - 0.5) * 0.18,
+      ph: i * 1.1,
+      col: i % 3 === 0 ? "#a8b893" : "#ffe08a",
+    }));
+
+    ctx!.drawImage(bg, 0, 0);
+  }
+
+  build();
+  if (window.ResizeObserver) new ResizeObserver(build).observe(boxEl);
+  document.addEventListener("bloodmoon", () => setTimeout(build, 50));
+
+  if (!reduced) {
+    let tick = 0;
+    let last = 0;
+    const loop = (now: number) => {
+      if (now - last >= 140) {
+        last = now;
+        tick++;
+        ctx.drawImage(bg, 0, 0);
+        for (const s of stars) {
+          if (s.tw && Math.sin(tick * 0.24 + s.ph) < -0.25) continue;
+          ctx.fillStyle = s.col;
+          ctx.fillRect(s.x, s.y, 1, 1);
+        }
+        for (const f of fireflies) {
+          f.x += f.vx + Math.sin(tick * 0.2 + f.ph) * 0.25;
+          f.y += f.vy + Math.cos(tick * 0.25 + f.ph) * 0.15;
+          if (f.x < 4) f.x = W - 6;
+          if (f.x > W - 4) f.x = 6;
+          if (f.y < 10) f.y = groundY - 8;
+          if (f.y > groundY - 2) f.y = groundY - 14;
+          if (Math.sin(tick * 0.35 + f.ph) > -0.35) {
+            ctx.fillStyle = f.col;
+            ctx.fillRect(Math.round(f.x), Math.round(f.y), 1, 1);
+          }
+        }
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+}

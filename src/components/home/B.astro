@@ -299,7 +299,7 @@ const rest = (detail: string) => detail.replace(/^[^#]*#\d+\s*/, "").replace(/^O
     overflow: hidden;
     transition: border-color .2s var(--ease);
   }
-  .tile:hover { border-color: #3c485d; }
+  .tile:hover { border-color: color-mix(in srgb, var(--blue) 45%, var(--rule-2)); }
   .tile::before {
     content: ""; position: absolute; top: 0; left: 0; width: 8px; height: 8px; z-index: 4;
     border-top: 2px solid var(--moon); border-left: 2px solid var(--moon); pointer-events: none;
@@ -328,7 +328,7 @@ const rest = (detail: string) => detail.replace(/^[^#]*#\d+\s*/, "").replace(/^O
     background: linear-gradient(90deg, rgba(11, 14, 19, 0.94) 0%, rgba(11, 14, 19, 0.80) 44%, rgba(11, 14, 19, 0.14) 76%, transparent 100%);
   }
   :global(:root[data-theme="dawn"]) .hero-scrim {
-    background: linear-gradient(90deg, rgba(237, 239, 241, 0.96) 0%, rgba(237, 239, 241, 0.90) 54%, rgba(237, 239, 241, 0.48) 100%);
+    background: linear-gradient(90deg, rgba(237, 239, 241, 0.94) 0%, rgba(237, 239, 241, 0.82) 46%, rgba(237, 239, 241, 0.16) 76%, transparent 100%);
   }
   .hero-content { position: relative; z-index: 2; max-width: 54ch; }
   .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--hud); font-size: 0.75rem; color: var(--tide); margin-bottom: 10px; }
@@ -348,7 +348,7 @@ const rest = (detail: string) => detail.replace(/^[^#]*#\d+\s*/, "").replace(/^O
   /* Character Card */
   .av-box { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 14px 16px; align-items: stretch; }
   .av-top { display: contents; }
-  .av-wrap { grid-column: 1; grid-row: 1; position: relative; border: 1px solid var(--rule-2); background: #090c12; padding: 3px; display: flex; }
+  .av-wrap { grid-column: 1; grid-row: 1; position: relative; border: 1px solid var(--rule-2); background: var(--bg); padding: 3px; display: flex; }
   .av-wrap picture { display: block; width: 100%; height: 100%; }
   .av-wrap img {
     width: 100%; height: 100%; min-height: 168px; aspect-ratio: 288 / 400; display: block; object-fit: cover; object-position: center 18%;
@@ -363,6 +363,7 @@ const rest = (detail: string) => detail.replace(/^[^#]*#\d+\s*/, "").replace(/^O
     background: #090c13;
     overflow: hidden;
   }
+  :global(:root[data-theme="dawn"]) .av-side-art { background: #82b2e3; }
   .av-side-art__canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
   .char-info { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0; }
   .char-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-2); font-family: var(--hud); font-size: 0.72rem; color: var(--fg-2); }
